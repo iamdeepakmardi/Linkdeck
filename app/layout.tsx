@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Linkdeck — Start with links. Grow into a website.",
+  title: "Linkdeck: Start with links. Grow into a website.",
   description: "A modern, developer-friendly, widget-based Link-in-Bio platform.",
 };
 

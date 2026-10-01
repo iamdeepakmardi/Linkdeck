@@ -51,6 +51,22 @@ export function LandingNav({ user }: LandingNavProps) {
           </span>
         </Link>
 
+        {/* Center: Clean anchor links on desktop */}
+        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-theme-text-muted">
+          <Link href="#progression" className="hover:text-foreground transition-fast">
+            Progression
+          </Link>
+          <Link href="#widgets" className="hover:text-foreground transition-fast">
+            Widgets
+          </Link>
+          <Link href="#themes" className="hover:text-foreground transition-fast">
+            Themes
+          </Link>
+          <Link href="#edge" className="hover:text-foreground transition-fast">
+            Edge Architecture
+          </Link>
+        </nav>
+
         {/* Right: Actions */}
         <nav className="flex items-center gap-4">
           {user ? (
