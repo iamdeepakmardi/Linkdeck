@@ -95,17 +95,17 @@ function TextRenderer({
     <div
       className={`w-full ${
         isCallout
-          ? "rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle p-5"
+          ? "rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle/60 p-5"
           : "py-2"
       } ${isCenter ? "text-center" : "text-left"}`}
     >
       {content.heading && (
-        <h3 className="text-base sm:text-lg font-semibold tracking-tight text-theme-text mb-2">
+        <h3 className="text-xl font-normal font-display tracking-tight text-theme-text mb-2">
           {sanitizePlainText(content.heading)}
         </h3>
       )}
 
-      <p className="text-[15px] leading-relaxed text-theme-text-muted whitespace-pre-line">
+      <p className="text-base leading-[1.6] text-theme-text-muted whitespace-pre-line">
         {sanitizePlainText(content.body)}
       </p>
     </div>
