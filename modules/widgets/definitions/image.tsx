@@ -104,9 +104,9 @@ function ImageRenderer({
   }
 
   return (
-    <figure className="w-full space-y-2">
+    <figure className="w-full space-y-1.5">
       <div
-        className={`w-full overflow-hidden rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle ${aspectClass}`}
+        className={`w-full overflow-hidden rounded-[var(--radius,12px)] bg-theme-bg-subtle ${aspectClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -117,7 +117,7 @@ function ImageRenderer({
         />
       </div>
       {content.caption && (
-        <figcaption className="text-center text-xs text-theme-text-muted">
+        <figcaption className="text-left text-[13px] leading-relaxed text-theme-text-muted pt-0.5">
           {sanitizePlainText(content.caption)}
         </figcaption>
       )}
