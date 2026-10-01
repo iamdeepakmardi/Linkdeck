@@ -1,7 +1,7 @@
 # FEATURES.md — Single Source of Truth
 
 Last updated: 2026-10-01
-Progress: 24 verified / 34 implemented / 58 total
+Progress: 22 verified / 34 implemented / 59 total
 
 Legend: [ ] todo · [~] implemented (not yet verified on a deployed preview) · [x] verified (evidence recorded below) · [!] blocked
 
