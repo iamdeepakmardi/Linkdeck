@@ -1,7 +1,7 @@
 # FEATURES.md — Single Source of Truth
 
 Last updated: 2026-10-01
-Progress: 23 verified / 35 implemented / 58 total
+Progress: 24 verified / 34 implemented / 58 total
 
 Legend: [ ] todo · [~] implemented (not yet verified on a deployed preview) · [x] verified (evidence recorded below) · [!] blocked
 
@@ -92,7 +92,7 @@ Legend: [ ] todo · [~] implemented (not yet verified on a deployed preview) · 
 - [x] Unit tests for schemas, validation, migrations, aggregation — E4: 20 pass / 0 fail
 - [~] Integration tests for data access + authorization isolation — authorization invariants covered by unit tests E4; DB integration tests blocked by ADR-009
 - [~] Playwright E2E for the primary user journey — test file exists at tests/e2e/user-journey.spec.ts; missing: test execution against BASE_URL
-- [~] Workers-runtime verification in CI (missing: green GitHub Actions run URL)
+- [x] Workers-runtime verification in CI — E8: https://github.com/belikedeep/Linkdeck/actions/runs/36828024265 (all steps green: typecheck, lint, test, build:worker)
 - [~] Rate limiting + CSP + security headers verified — Turnstile on form, security headers in middleware; missing: live curl security header audit
 - [~] Accessibility audit (WCAG 2.1 AA) on editor + public page (missing: axe-core audit against preview)
 - [~] Performance budget measured and met (missing: Lighthouse audit against preview)
@@ -289,3 +289,27 @@ CI workflow exists at `.github/workflows/ci.yml`. It runs typecheck, lint,
 unit tests, and `build:worker` on every push and PR. A green Actions run URL
 will be pasted here once a push to `main` triggers it.
 
+
+### E8 — GitHub Actions CI (Workers-runtime verification in CI)
+
+```
+Run URL: https://github.com/belikedeep/Linkdeck/actions/runs/36828024265
+Commit:  ef65e3181025945a8c32a6fb7d14efeaa1d6843c
+Branch:  main
+Trigger: push
+
+✓ Verify & Test (2m5s)
+  ✓ Set up job
+  ✓ Checkout Code
+  ✓ Setup Bun
+  ✓ Install Dependencies
+  ✓ Typecheck
+  ✓ Lint
+  ✓ Unit Tests
+  ✓ OpenNext Worker Build
+  ✓ Confirm worker.js exists
+
+✓ Deploy to Cloudflare Workers (preview) — queued after Verify & Test passed
+
+Overall conclusion: success
+```
