@@ -15,9 +15,15 @@ export function createPrismaClient(connectionString?: string): PrismaClient {
 
   // Configure pg Pool for Supavisor transaction pooler compatibility
   const isLocal = connStr.includes("localhost") || connStr.includes("127.0.0.1");
+  let host = "";
+  try {
+    const parsed = new URL(connStr.replace(/^postgres(ql)?:\/\//, "http://"));
+    host = parsed.hostname;
+  } catch {}
+
   const pool = new Pool({
     connectionString: connStr,
-    ssl: isLocal ? undefined : { rejectUnauthorized: false },
+    ssl: isLocal ? undefined : { rejectUnauthorized: false, servername: host || undefined },
     max: 10,
     idleTimeoutMillis: 20000,
     connectionTimeoutMillis: 5000,

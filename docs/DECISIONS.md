@@ -171,3 +171,41 @@ Allowing arbitrary user-configured HTML embeds or unconstrained iframes opens Li
 ### Verification
 - Verified by unit tests in `tests/unit/widgets-security.test.ts` and automated CSP header inspection in `next.config.ts`.
 
+---
+
+## ADR-009: Verification Failure & Edge Socket Blocker — Prisma Driver Adapter on Cloudflare Workers
+
+### Context
+During the Section 2.2 verification pass, `https://linkdeck-preview.deepakmardi22.workers.dev/api/health` was tested to verify real PostgreSQL connectivity via Prisma and `@prisma/adapter-pg` inside a deployed Cloudflare Worker.
+
+### Verification Result & Observed Error
+The health endpoint returned:
+```json
+{
+  "status": "degraded",
+  "timestamp": "2026-10-01T06:17:38.567Z",
+  "runtime": "cloudflare-workers",
+  "checks": {
+    "prisma": {
+      "status": "error",
+      "details": "Prisma: Connection terminated unexpectedly\nError: Connection terminated unexpectedly\n    at worker.js:36306:23\n    at async PrismaPgAdapter.performIO (worker.js:36928:20)\n    at async PrismaPgAdapter.queryRaw (worker.js:36909:34)\n    at async worker.js:38113:23 | Direct pg: Connection terminated unexpectedly"
+    },
+    "supabaseAuth": { "status": "ok", "details": "Anonymous user check succeeded" },
+    "storage": { "status": "ok", "details": "Available buckets: none" },
+    "cache": { "status": "ok", "mechanism": "Cache-Control: public, s-maxage=300, stale-while-revalidate=3600" }
+  }
+}
+```
+
+### Root Cause Analysis
+1. **TCP/TLS Handshake Abort in `workerd`**: Under Cloudflare Workers runtime (`workerd`), raw outbound TCP connections via `cloudflare:sockets` connecting to Supabase (ports 5432 and 6543) fail during PostgreSQL TLS negotiation (`STARTTLS`).
+2. **`pg-cloudflare` Lifecycle Conflict**: In `node-postgres`, `getSecureStream` triggers `options.socket.startTls()`. When Cloudflare's `Socket.startTls()` returns a new secure socket, the initial socket closes. The lifecycle handler emits a premature `'close'` event to `pg.Connection`, which throws `Connection terminated unexpectedly`.
+3. **Bundling Disconnect**: `pg-cloudflare`'s `package.json` specifies `"exports": { ".": { "workerd": ..., "default": "./dist/empty.js" } }`. Without custom bundler export conditions, standard Next.js compilation resolves `pg-cloudflare` to an empty stub, causing `pg` to fall back to `net.Socket` and `tls.connect` which are unsupported for Postgres TLS upgrades in `workerd`.
+
+### Consequences & Next Steps
+Per Ground Rule 6 and Section 2.2:
+- **Do not mock or stub**: Database queries will not be replaced with dummy mock data.
+- **Halt and Report**: Execution on database-dependent features is blocked until a platform-level solution is adopted (e.g. Cloudflare Hyperdrive binding, Supabase HTTP client, or Prisma Accelerate).
+- **Update Tracking**: All database-dependent items in `FEATURES.md` are accurately flagged as blocked `[!]`.
+
+

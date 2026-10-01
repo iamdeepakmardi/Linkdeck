@@ -88,12 +88,12 @@ export function SubmissionInbox({ initialSubmissions }: SubmissionInboxProps) {
           <Mail className="mx-auto h-8 w-8 text-muted-foreground/60 mb-2" />
           <h3 className="text-sm font-semibold text-foreground">Inbox is empty</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Messages sent via your page's Contact Form will appear here.
+            Messages sent via your page&apos;s Contact Form will appear here.
           </p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-          No submissions matching the "{filter}" filter.
+          No submissions matching the &quot;{filter}&quot; filter.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">

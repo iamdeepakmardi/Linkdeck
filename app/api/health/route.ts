@@ -36,16 +36,16 @@ export async function GET() {
       };
     } else {
       // Execute a test query
-      await db.$queryRaw`SELECT 1 as connected`;
+      const res = await db.$queryRaw<Array<{ connected: number }>>`SELECT 1 as connected`;
       results.checks.prisma = {
         status: "ok",
-        details: "Connected to PostgreSQL via @prisma/adapter-pg.",
+        details: `Connected to PostgreSQL via @prisma/adapter-pg: ${JSON.stringify(res)}`,
       };
     }
   } catch (error) {
     results.checks.prisma = {
       status: "error",
-      details: error instanceof Error ? error.message : String(error),
+      details: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
     };
     results.status = "degraded";
   }

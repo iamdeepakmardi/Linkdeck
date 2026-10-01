@@ -16,8 +16,7 @@ export async function purgePublicPageCache(
   try {
     // In Cloudflare Workers environment, caches.default is available on the global scope
     if (typeof caches !== "undefined" && "default" in caches) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const cache = (caches as any).default;
+      const cache = (caches as unknown as { default: { delete(request: Request): Promise<boolean> } }).default;
       const request = new Request(url, { method: "GET" });
       const deleted = await cache.delete(request);
       return { success: Boolean(deleted), url };
