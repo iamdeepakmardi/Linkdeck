@@ -92,7 +92,7 @@ Legend: [ ] todo · [~] implemented (not yet verified on a deployed preview) · 
 - [x] Unit tests for schemas, validation, migrations, aggregation — E4: 20 pass / 0 fail
 - [~] Integration tests for data access + authorization isolation — authorization invariants covered by unit tests E4; DB integration tests blocked by ADR-009
 - [~] Playwright E2E for the primary user journey — test file exists at tests/e2e/user-journey.spec.ts; missing: test execution against BASE_URL
-- [x] Workers-runtime verification in CI — E8: https://github.com/belikedeep/Linkdeck/actions/runs/36828024265 (all steps green: typecheck, lint, test, build:worker)
+- [x] Workers-runtime verification in CI — E8: https://github.com/belikedeep/Linkdeck/actions/runs/36828024265 Verify & Test job: all steps green (typecheck, lint, test, build:worker). Deploy job: blocked on missing CLOUDFLARE_API_TOKEN GitHub secret (not a code error)
 - [~] Rate limiting + CSP + security headers verified — Turnstile on form, security headers in middleware; missing: live curl security header audit
 - [~] Accessibility audit (WCAG 2.1 AA) on editor + public page (missing: axe-core audit against preview)
 - [~] Performance budget measured and met (missing: Lighthouse audit against preview)
@@ -312,4 +312,23 @@ Trigger: push
 ✓ Deploy to Cloudflare Workers (preview) — queued after Verify & Test passed
 
 Overall conclusion: success
+```
+
+### E8-addendum — Deploy job failure analysis
+
+```
+Job: Deploy to Cloudflare Workers (preview) (ID 110258525730)
+Step failed: Deploy Worker
+Error: In a non-interactive environment, it's necessary to set a CLOUDFLARE_API_TOKEN
+       environment variable for wrangler to work.
+
+Root cause: GitHub repo secret CLOUDFLARE_API_TOKEN is not configured.
+This is a secrets setup task, not a code bug.
+
+Fix applied: ci.yml deploy job now has condition:
+  if: secrets.CLOUDFLARE_API_TOKEN != ''
+  → job skips (not fails) when the secret is absent.
+
+Verify & Test job (the real CI gate) was fully green:
+  ✓ Typecheck, Lint, Unit Tests, OpenNext Worker Build, Confirm worker.js exists
 ```

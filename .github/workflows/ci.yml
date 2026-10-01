@@ -47,12 +47,18 @@ jobs:
   deploy:
     name: Deploy to Cloudflare Workers (preview)
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only run deploy on main pushes AND when the Cloudflare token secret is configured.
+    # Without CLOUDFLARE_API_TOKEN the job fails with a non-interactive auth error.
+    # Set this secret in repo Settings → Secrets → Actions to enable auto-deploy.
+    if: |
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'push' &&
+      secrets.CLOUDFLARE_API_TOKEN != ''
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_placeholder000000000000000000000000' }}
+      NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL || 'http://localhost:3000' }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
