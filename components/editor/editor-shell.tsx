@@ -513,6 +513,11 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
             saveStatus={saveStatus}
             onChangeContent={handleUpdateContent}
             onChangeSettings={handleUpdateSettings}
+            onToggleVisibility={() => {
+              if (selectedWidget) {
+                handleToggle(selectedWidget.id);
+              }
+            }}
           />
         </div>
       </div>
