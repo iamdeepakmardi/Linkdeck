@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "awesome-design": {
+      "command": "npx",
+      "args": ["-y", "mcp-awesome-design"]
+    }
+  }
+}

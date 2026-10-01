@@ -30,7 +30,8 @@ The repository is equipped with **21 specialized skills** organized into Fronten
 | [`shadcn-ui`](.agents/skills/shadcn-ui/SKILL.md) | Accessible, modular component integration with Radix/Base UI and Tailwind CSS. |
 | [`ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) | Design intelligence with 50+ styles, 192 product palettes, 74 font pairings, 119 UX guidelines, and micro-interactions. |
 | [`frontend-design`](.agents/skills/frontend-design/SKILL.md) | Distinctive, opinionated visual identity; avoids generic AI templates and default aesthetic tropes. |
-| [`design-taste-frontend`](.agents/skills/design-taste-frontend/SKILL.md) | Anti-slop frontend engineering, reading the room, high-conversion SaaS hero and landing design. |
+| [`design-taste-frontend`](.agents/skills/design-taste-frontend/SKILL.md) / [`taste-skill`](.agents/skills/taste-skill/SKILL.md) | Anti-slop frontend engineering, reading the room, high-conversion SaaS hero and landing design. |
+| [`awwwards-ui-skill`](.agents/skills/awwwards-ui-skill/SKILL.md) | Awwwards-tier visual execution, WebGL, smooth scrolling, and strict 88/100 UI-Max self-audit. |
 | [`web-design-guidelines`](.agents/skills/web-design-guidelines/SKILL.md) | Web Interface Guidelines compliance, WCAG accessibility checks, responsive and UX audits. |
 | [`frontend-developer`](.agents/skills/frontend-developer/SKILL.md) | Modern React 19 architecture, client-side state management (Zustand/TanStack Query), responsive layouts. |
 | [`seo-keyword-strategist`](.agents/skills/seo-keyword-strategist/SKILL.md) | Search engine optimization, semantic metadata, keyword density, LSI keywords, and content architecture. |
@@ -62,5 +63,5 @@ The repository is equipped with **21 specialized skills** organized into Fronten
 
 1. **Type Safety Across Boundaries**: Never use `any`. Derive types from schemas via `z.infer`. Validate all untrusted input at network boundaries.
 2. **Performance First**: Avoid request waterfalls (`Promise.all` or streaming Suspense). Optimize images and bundle sizes. Keep edge CPU under 10ms.
-3. **Intentional Aesthetics**: Avoid bland, generated UI defaults. Use custom typography scales, curated palettes, and micro-interactions.
+3. **Intentional Aesthetics**: Avoid bland, generated UI defaults. Use custom typography scales, curated palettes, and micro-interactions. Follow the mandatory constraints in [`.agents/rules/design-system.md`](.agents/rules/design-system.md) (token adherence, Instrument Serif display typography, no arbitrary shadows/gradients, 140ms hover transitions).
 4. **Security by Default**: Never store access tokens in `localStorage`. Use HTTP-only cookies, constant-time comparisons, and strict tenant-scoped queries.
