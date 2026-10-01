@@ -32,13 +32,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" style={{ colorScheme: "dark" }}>
       <body
-        className={`${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable} min-h-screen bg-background text-foreground antialiased font-sans`}
+        className={`${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable} min-h-screen bg-background text-foreground antialiased font-sans selection:bg-foreground selection:text-background`}
       >
         {children}
       </body>
     </html>
   );
 }
-

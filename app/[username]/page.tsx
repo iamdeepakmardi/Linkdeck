@@ -88,19 +88,19 @@ export default async function PublicPage({ params }: PublicPageProps) {
 
   if (!page.published) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-        <div className="mx-auto max-w-sm rounded-2xl border border-border bg-theme-bg-subtle p-8 shadow-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-background border border-border">
-            <Lock className="h-5 w-5 text-theme-text-muted" />
+      <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center bg-[#070709] text-white">
+        <div className="mx-auto max-w-sm rounded-3xl border border-white/10 bg-[#0e0e13] p-8 shadow-xl">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10">
+            <Lock className="h-5 w-5 text-neutral-400" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground">Draft Page</h1>
-          <p className="mt-2 text-sm text-theme-text-muted">
+          <h1 className="text-xl font-bold text-white">Draft Page</h1>
+          <p className="mt-2 text-sm text-neutral-400">
             @{normalizedUsername} has not published their page yet. Check back soon!
           </p>
-          <div className="mt-6 border-t border-border pt-4">
+          <div className="mt-6 border-t border-white/10 pt-4">
             <Link
               href="/"
-              className="text-xs font-medium text-foreground hover:underline"
+              className="text-xs font-semibold text-purple-400 hover:text-purple-300 transition"
             >
               Create your own Linkdeck →
             </Link>
@@ -121,7 +121,7 @@ export default async function PublicPage({ params }: PublicPageProps) {
         {/* Render widgets in configured order */}
         <div className="w-full flex flex-col gap-8">
           {page.widgets.length === 0 ? (
-            <div className="rounded-xl border border-theme-border bg-theme-bg-subtle p-8 text-center text-xs text-theme-text-muted">
+            <div className="rounded-2xl border border-theme-border bg-theme-bg-subtle p-8 text-center text-xs text-theme-text-muted">
               No content published yet.
             </div>
           ) : (
@@ -155,13 +155,15 @@ export default async function PublicPage({ params }: PublicPageProps) {
           )}
         </div>
 
-        {/* Quiet Brand Footer */}
-        <footer className="mt-16 text-center">
+        {/* Sleek Creator Pill Footer */}
+        <footer className="mt-16 text-center flex flex-col items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-theme-text-muted hover:text-theme-text transition-colors duration-140 ease-out"
+            className="group inline-flex items-center gap-2 rounded-full border border-theme-border/60 bg-theme-bg-subtle/80 px-4 py-1.5 text-xs font-mono text-theme-text-muted hover:text-theme-text hover:border-theme-text/40 shadow-sm transition-all duration-140 ease-out"
           >
-            <span className="font-medium tracking-tight">Linkdeck</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-purple-500 group-hover:scale-125 transition-transform" />
+            <span>Built with <strong className="font-semibold text-theme-text">Linkdeck</strong></span>
+            <span className="text-[10px] text-theme-text-muted group-hover:translate-x-0.5 transition-transform">→</span>
           </Link>
         </footer>
       </div>

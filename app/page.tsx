@@ -5,22 +5,31 @@ import {
   CheckCircle2,
   Code2,
   ExternalLink,
-  FolderGit2,
-  Globe,
+  Flame,
+  Globe2,
+  Heart,
   Layers,
   Link2,
-  Lock,
-  Mail,
   MessageSquare,
+  Music2,
   Palette,
   Shield,
   Sparkles,
+  Star,
+  Terminal,
+  TrendingUp,
+  Users,
+  XCircle,
   Zap,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { LandingNav } from "@/components/marketing/landing-nav";
-import { HeroInteractiveDemo } from "@/components/marketing/hero-interactive-demo";
+import { InteractiveHeroPhone } from "@/components/marketing/interactive-hero-phone";
+import { InfiniteMarquee } from "@/components/marketing/infinite-marquee";
+import { InteractiveBentoGrid } from "@/components/marketing/interactive-bento-grid";
+import { CraftTabsShowcase } from "@/components/marketing/craft-tabs-showcase";
 import { ThemeExplorer } from "@/components/marketing/theme-explorer";
+import { InteractiveFaq } from "@/components/marketing/interactive-faq";
 import { ClaimHandleForm } from "@/components/marketing/claim-handle-form";
 
 export default async function HomePage() {
@@ -30,443 +39,245 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground noise-bg selection:bg-foreground selection:text-background">
+    <div className="relative min-h-screen flex flex-col bg-[#FAF8F5] text-black font-sans neo-grid overflow-x-hidden selection:bg-[#FFE600] selection:text-black">
+      {/* Navigation */}
       <LandingNav user={user ? { id: user.id } : null} />
 
-      <main className="flex-1">
-        {/* 1. Hero Section */}
-        <section className="mx-auto flex flex-col items-center justify-center px-6 pt-16 pb-20 text-center max-w-5xl">
-          {/* Eyebrow */}
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-theme-bg-subtle px-3 py-1 text-[11px] font-mono uppercase tracking-[0.12em] text-theme-text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span>Widget-Powered Link in Bio</span>
+      <main className="flex-1 relative z-10">
+        {/* 1. High-Impact Neo-Brutalist Hero Section */}
+        <section className="relative mx-auto flex flex-col items-center justify-center px-4 sm:px-6 pt-12 sm:pt-16 pb-16 text-center max-w-5xl">
+          {/* Eyebrow Sticker Badge */}
+          <div className="mb-6 inline-flex items-center gap-2 rounded-xl border-2 border-black bg-[#A6FAE2] px-4 py-1.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_0px_#000000] -rotate-1 hover:rotate-0 transition-transform duration-140 cursor-default select-none">
+            <Sparkles className="h-4 w-4 stroke-[3]" />
+            <span>THE MODULAR LINK-IN-BIO · ZERO ADS</span>
           </div>
 
-          {/* Headline in Instrument Serif (88px desktop / 48px mobile) */}
-          <h1 className="text-display max-w-[14ch] text-foreground">
+          {/* Punchy Neo-Brutalist Headline with Highlight Block */}
+          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-black leading-[0.98] max-w-[15ch]">
             Start with a link.
             <br />
-            Leave with a website.
+            <span className="inline-block mt-3 bg-[#FFE600] border-3 sm:border-4 border-black px-4 sm:px-6 py-1 rounded-2xl shadow-[6px_6px_0px_0px_#000000] rotate-1">
+              Leave with a website.
+            </span>
           </h1>
 
-          {/* Subheadline (max 20 words) */}
-          <p className="mt-6 text-lg sm:text-xl leading-[1.55] text-theme-text-muted max-w-[50ch]">
-            The minimalist link-in-bio built for creators and engineers who outgrew single-column lists. Edge-fast, zero trackers, fully customizable.
+          {/* Subheadline */}
+          <p className="mt-6 text-base sm:text-lg md:text-xl font-medium text-black/80 max-w-[50ch] leading-relaxed mx-auto">
+            The modular, edge-fast link in bio for developers, designers, and creators who outgrew single-column lists. Zero ads. Zero tracking cookies. 100% yours.
           </p>
 
-          {/* Action Row */}
-          <div className="mt-8 w-full max-w-md">
+          {/* Interactive Handle Claim Form */}
+          <div className="mt-8 w-full max-w-lg">
             <ClaimHandleForm />
-            <div className="mt-3 text-center">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs font-mono font-black text-black">
+              <span className="flex items-center gap-1.5 bg-white border-2 border-black rounded-lg px-2.5 py-1 shadow-[2px_2px_0px_0px_#000000]">
+                <span className="h-2 w-2 rounded-full bg-[#10B981] border border-black" />
+                <span>FREE FOREVER</span>
+              </span>
+              <span className="flex items-center gap-1.5 bg-white border-2 border-black rounded-lg px-2.5 py-1 shadow-[2px_2px_0px_0px_#000000]">
+                <span>⚡ 60-SEC SETUP</span>
+              </span>
               <Link
                 href="/deepakmardi22"
-                className="text-xs font-normal text-theme-text-muted hover:text-foreground hover:underline transition-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 rounded-sm"
+                className="flex items-center gap-1 bg-[#FFE600] border-2 border-black rounded-lg px-2.5 py-1 shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
               >
-                See an authentic live page →
+                <span>LIVE DEMO</span>
+                <ArrowUpRight className="h-3.5 w-3.5 stroke-[3]" />
               </Link>
             </div>
           </div>
 
-          {/* Product Preview: Interactive Live Canvas Demo */}
-          <div className="mt-14 w-full flex justify-center">
-            <HeroInteractiveDemo />
+          {/* 3D-Tilt Interactive Phone Mockup with Neo-Brutal Badges */}
+          <div className="mt-12 w-full flex justify-center">
+            <InteractiveHeroPhone />
           </div>
         </section>
 
-        {/* 2. Edge Architecture & Metrics Bar */}
-        <section className="border-t border-border/60 bg-theme-bg-subtle/30 py-10 px-6">
-          <div className="mx-auto max-w-5xl grid grid-cols-2 md:grid-cols-4 gap-8 text-left md:text-center">
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-mono font-normal text-foreground">
-                &lt; 10ms
-              </div>
-              <div className="text-xs text-theme-text-muted">
-                Global edge response time on Cloudflare Workers
-              </div>
-            </div>
+        {/* 2. Infinite Creator Platform Marquee */}
+        <InfiniteMarquee />
 
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-mono font-normal text-foreground">
-                15 Widgets
+        {/* 3. Global Proof & Edge Metrics Section (Structural Brutalist Grid) */}
+        <section className="border-b-3 border-black bg-white select-none">
+          <div className="mx-auto max-w-6xl grid grid-cols-2 md:grid-cols-4 divide-y-2 md:divide-y-0 md:divide-x-2 divide-black text-center">
+            <div className="p-6 sm:p-8 space-y-2">
+              <div className="text-4xl sm:text-5xl font-black font-mono text-black tracking-tight">
+                &lt; 8ms
               </div>
-              <div className="text-xs text-theme-text-muted">
-                Links, projects, galleries, forms, and services
+              <div className="inline-block rounded-md border-2 border-black bg-[#FFE600] px-2 py-0.5 text-xs font-mono font-black uppercase shadow-[1.5px_1.5px_0px_0px_#000000]">
+                Global TTFB
               </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-mono font-normal text-foreground">
-                0 Trackers
-              </div>
-              <div className="text-xs text-theme-text-muted">
-                Zero tracking cookies with rotating daily visitor hashes
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-mono font-normal text-foreground">
-                8 Themes
-              </div>
-              <div className="text-xs text-theme-text-muted">
-                Handcrafted typography and palette design systems
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. "From links to a website": The Progression Journey */}
-        <section id="progression" className="border-t border-border/60 py-28 px-6">
-          <div className="mx-auto max-w-5xl text-center">
-            <h2 className="text-h1 max-w-[24ch] mx-auto text-foreground">
-              From links to a website.
-            </h2>
-            <p className="mt-4 text-base text-theme-text-muted max-w-[54ch] mx-auto leading-relaxed">
-              Start with a clean list of links. When your work grows, expand with projects, media, and contact forms without ever changing your URL.
-            </p>
-
-            {/* 3 Progressive Journey Steps */}
-            <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-              {/* Step 1: The Curated Bio */}
-              <div className="rounded-xl border border-border bg-theme-bg-subtle/30 p-6 flex flex-col justify-between space-y-6 transition-fast hover:border-foreground/30">
-                <div className="space-y-3">
-                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-theme-text-muted">
-                    01. Curated Bio
-                  </span>
-                  <h3 className="text-lg font-medium text-foreground">
-                    Your Core Profiles
-                  </h3>
-                  <p className="text-sm text-theme-text-muted leading-relaxed">
-                    Clean avatar, biography, social links, and signature link buttons with tactile hover feedback and zero ads.
-                  </p>
-                </div>
-
-                {/* Mini Visual Preview */}
-                <div className="rounded-lg border border-border bg-background p-3 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-medium text-foreground">
-                    <span>Technical Essays</span>
-                    <span className="text-theme-text-muted">→</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-medium text-foreground">
-                    <span>GitHub Repositories</span>
-                    <span className="text-theme-text-muted">→</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Step 2: Projects & Work */}
-              <div className="rounded-xl border border-border bg-theme-bg-subtle/30 p-6 flex flex-col justify-between space-y-6 transition-fast hover:border-foreground/30">
-                <div className="space-y-3">
-                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-theme-text-muted">
-                    02. Showcase Work
-                  </span>
-                  <h3 className="text-lg font-medium text-foreground">
-                    Projects &amp; Media
-                  </h3>
-                  <p className="text-sm text-theme-text-muted leading-relaxed">
-                    Add project cards with tech tags, image galleries, and embedded media without writing a single line of code.
-                  </p>
-                </div>
-
-                {/* Mini Visual Preview */}
-                <div className="rounded-lg border border-border bg-background p-3 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-medium text-foreground">
-                    <span>OpenNext Cloudflare</span>
-                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">active</span>
-                  </div>
-                  <div className="text-[11px] text-theme-text-muted">
-                    Edge SSR runtime with sub-10ms latency.
-                  </div>
-                  <div className="flex gap-1 pt-1">
-                    <span className="text-[9px] font-mono px-1 py-0.5 rounded border border-border text-theme-text-muted">
-                      React 19
-                    </span>
-                    <span className="text-[9px] font-mono px-1 py-0.5 rounded border border-border text-theme-text-muted">
-                      Edge
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Step 3: Direct Client Inquiries */}
-              <div className="rounded-xl border border-border bg-theme-bg-subtle/30 p-6 flex flex-col justify-between space-y-6 transition-fast hover:border-foreground/30">
-                <div className="space-y-3">
-                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-theme-text-muted">
-                    03. Direct Conversion
-                  </span>
-                  <h3 className="text-lg font-medium text-foreground">
-                    Services &amp; Forms
-                  </h3>
-                  <p className="text-sm text-theme-text-muted leading-relaxed">
-                    Offer packaged services and receive inquiries through spam-protected contact forms stored in your dashboard.
-                  </p>
-                </div>
-
-                {/* Mini Visual Preview */}
-                <div className="rounded-lg border border-border bg-background p-3 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-medium text-foreground">
-                    <span>Direct Inquiries</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">inbox</span>
-                  </div>
-                  <div className="text-[11px] text-theme-text-muted truncate">
-                    &quot;Interested in an architecture audit...&quot;
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. 15-Widget Architecture Showcase */}
-        <section id="widgets" className="border-t border-border/60 py-28 px-6 bg-theme-bg-subtle/20">
-          <div className="mx-auto max-w-5xl">
-            <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-h1 text-foreground">
-                15 modular widgets. Infinite layouts.
-              </h2>
-              <p className="mt-4 text-base text-theme-text-muted leading-relaxed">
-                Every widget is strictly typed with Zod, sanitized against XSS, and server-rendered with zero hydration bloat.
+              <p className="text-xs font-bold text-black/70">
+                Executed on Cloudflare V8 edge isolates in 300+ cities
               </p>
             </div>
 
-            {/* Widget Bento Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
-              {/* Widget Category 1: Navigation & Links */}
-              <div className="rounded-xl border border-border bg-background p-5 space-y-4">
-                <div className="flex items-center gap-2 text-theme-text-muted">
-                  <Link2 className="h-4 w-4" />
-                  <span className="text-xs font-mono uppercase tracking-wider">
-                    Navigation
-                  </span>
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Links &amp; Socials
-                </h3>
-                <p className="text-xs text-theme-text-muted leading-relaxed">
-                  Signature Link Buttons with tactile hover slide, multi-link groups, and customizable social handle rows.
-                </p>
-                <div className="space-y-1.5 pt-2">
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Link Button</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">signature</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Link Group</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">grid</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Social Links</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">row</span>
-                  </div>
-                </div>
+            <div className="p-6 sm:p-8 space-y-2">
+              <div className="text-4xl sm:text-5xl font-black font-mono text-black tracking-tight">
+                15 Types
               </div>
+              <div className="inline-block rounded-md border-2 border-black bg-[#A6FAE2] px-2 py-0.5 text-xs font-mono font-black uppercase shadow-[1.5px_1.5px_0px_0px_#000000]">
+                Modular Widgets
+              </div>
+              <p className="text-xs font-bold text-black/70">
+                Sound, projects, video, galleries, tips, &amp; waitlists
+              </p>
+            </div>
 
-              {/* Widget Category 2: Narrative & Structure */}
-              <div className="rounded-xl border border-border bg-background p-5 space-y-4">
-                <div className="flex items-center gap-2 text-theme-text-muted">
-                  <Layers className="h-4 w-4" />
-                  <span className="text-xs font-mono uppercase tracking-wider">
-                    Narrative
-                  </span>
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Text &amp; Spacing
-                </h3>
-                <p className="text-xs text-theme-text-muted leading-relaxed">
-                  Profile headers with status indicators, rich markdown text blocks, hairlines, and structured vertical rhythm.
-                </p>
-                <div className="space-y-1.5 pt-2">
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Profile Header</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">avatar</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Markdown Text</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">body</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Dividers &amp; Spacers</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">rhythm</span>
-                  </div>
-                </div>
+            <div className="p-6 sm:p-8 space-y-2">
+              <div className="text-4xl sm:text-5xl font-black font-mono text-black tracking-tight">
+                0 Trackers
               </div>
+              <div className="inline-block rounded-md border-2 border-black bg-[#FF6B8B] px-2 py-0.5 text-xs font-mono font-black uppercase shadow-[1.5px_1.5px_0px_0px_#000000]">
+                Zero Tracking
+              </div>
+              <p className="text-xs font-bold text-black/70">
+                Rotating daily SHA-256 hashes, zero third-party pixels
+              </p>
+            </div>
 
-              {/* Widget Category 3: Media & Showcase */}
-              <div className="rounded-xl border border-border bg-background p-5 space-y-4">
-                <div className="flex items-center gap-2 text-theme-text-muted">
-                  <FolderGit2 className="h-4 w-4" />
-                  <span className="text-xs font-mono uppercase tracking-wider">
-                    Showcase
-                  </span>
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Projects &amp; Media
-                </h3>
-                <p className="text-xs text-theme-text-muted leading-relaxed">
-                  Project cards with code tags, responsive image galleries, native video players, and sandboxed media embeds.
-                </p>
-                <div className="space-y-1.5 pt-2">
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Project Card</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">tags</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Image Gallery</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">grid</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Custom Embed</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">sandbox</span>
-                  </div>
-                </div>
+            <div className="p-6 sm:p-8 space-y-2">
+              <div className="text-4xl sm:text-5xl font-black font-mono text-black tracking-tight">
+                8 Themes
               </div>
-
-              {/* Widget Category 4: Conversion & Contact */}
-              <div className="rounded-xl border border-border bg-background p-5 space-y-4">
-                <div className="flex items-center gap-2 text-theme-text-muted">
-                  <MessageSquare className="h-4 w-4" />
-                  <span className="text-xs font-mono uppercase tracking-wider">
-                    Conversion
-                  </span>
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Forms &amp; Services
-                </h3>
-                <p className="text-xs text-theme-text-muted leading-relaxed">
-                  Packaged service pricing cards, client testimonial quotes, and spam-protected contact forms with direct inbox.
-                </p>
-                <div className="space-y-1.5 pt-2">
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Contact Form</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">turnstile</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Services Grid</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">pricing</span>
-                  </div>
-                  <div className="rounded-md border border-border bg-theme-bg-subtle/50 px-2.5 py-1.5 text-xs text-foreground flex items-center justify-between">
-                    <span>Testimonials</span>
-                    <span className="text-[10px] font-mono text-theme-text-muted">quotes</span>
-                  </div>
-                </div>
+              <div className="inline-block rounded-md border-2 border-black bg-[#7DD3FC] px-2 py-0.5 text-xs font-mono font-black uppercase shadow-[1.5px_1.5px_0px_0px_#000000]">
+                Design Systems
               </div>
+              <p className="text-xs font-bold text-black/70">
+                Bespoke typography, brutalist outlines, and curated tokens
+              </p>
             </div>
           </div>
         </section>
 
-        {/* 5. 8 Themes. One Editor */}
-        <section id="themes" className="border-t border-border/60 py-28 px-6">
-          <div className="mx-auto max-w-5xl text-center">
-            <h2 className="text-h1 text-foreground mb-4">
-              8 themes. Zero CSS configuration.
-            </h2>
-            <p className="text-base text-theme-text-muted mb-16 max-w-[50ch] mx-auto leading-relaxed">
-              Every theme is engineered with bespoke typography, radii, borders, and tactile rhythm. Test any theme below in real time.
-            </p>
+        {/* 4. Interactive Bento Grid Widgets Showcase */}
+        <section id="widgets" className="py-20 sm:py-24 px-4 sm:px-6">
+          <div className="mx-auto max-w-6xl space-y-10">
+            <div className="text-center max-w-2xl mx-auto space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-[#7DD3FC] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000]">
+                <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Interactive Widgets</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
+                Everything you need to share your work, in one modular grid.
+              </h2>
+              <p className="text-sm sm:text-base font-medium text-black/80 leading-relaxed">
+                Click, test, and interact with live widgets right here. Zero static screenshots.
+              </p>
+            </div>
 
-            {/* Interactive Theme Explorer */}
+            <InteractiveBentoGrid />
+          </div>
+        </section>
+
+        {/* 5. "Built for Your Craft" Interactive Tab Showcase */}
+        <section id="craft" className="py-20 sm:py-24 px-4 sm:px-6 border-t-3 border-black bg-white">
+          <div className="mx-auto max-w-6xl space-y-10 text-center">
+            <div className="max-w-2xl mx-auto space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-[#C4B5FD] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000]">
+                <Layers className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Custom Built For You</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
+                A link in bio that adapts to what you build.
+              </h2>
+              <p className="text-sm sm:text-base font-medium text-black/80 leading-relaxed">
+                Select your discipline to see how Linkdeck formats your work without rigid templates.
+              </p>
+            </div>
+
+            <CraftTabsShowcase />
+          </div>
+        </section>
+
+        {/* 6. Theme Engine Section */}
+        <section id="themes" className="py-20 sm:py-24 px-4 sm:px-6 border-t-3 border-black bg-[#FAF8F5]">
+          <div className="mx-auto max-w-6xl text-center space-y-8">
+            <div className="max-w-2xl mx-auto space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-[#FF6B8B] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000]">
+                <Palette className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Design System Switcher</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
+                8 handcrafted themes. 1-click transformation.
+              </h2>
+              <p className="text-sm sm:text-base font-medium text-black/80 leading-relaxed">
+                From Terminal CRT phosphors to high-contrast geometric brutalism. Switch themes anytime with instant real-time canvas updates.
+              </p>
+            </div>
+
             <ThemeExplorer />
           </div>
         </section>
 
-        {/* 6. Edge Architecture & Privacy */}
-        <section id="edge" className="border-t border-border/60 py-28 px-6 bg-theme-bg-subtle/20">
-          <div className="mx-auto max-w-5xl">
-            <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-h1 text-foreground">
-                Engineered for the edge.
+        {/* 7. Competitive Breakdown Matrix */}
+        <section id="compare" className="py-20 sm:py-24 px-4 sm:px-6 border-t-3 border-black bg-white">
+          <div className="mx-auto max-w-5xl text-center space-y-10">
+            <div className="max-w-2xl mx-auto space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-[#FFE600] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000]">
+                <Shield className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Architecture Comparison</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
+                Built for craft, not advertising.
               </h2>
-              <p className="mt-4 text-base text-theme-text-muted leading-relaxed">
-                Serverless Cloudflare Workers execution. Sub-10ms response time. Zero cold starts.
+              <p className="text-sm sm:text-base font-medium text-black/80 leading-relaxed">
+                See why creators and engineers are switching from Linktree and Beacons to Linkdeck.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-              {/* Feature 1 */}
-              <div className="rounded-xl border border-border bg-background p-6 space-y-3">
-                <div className="h-10 w-10 rounded-lg border border-border bg-theme-bg-subtle flex items-center justify-center">
-                  <Zap className="h-5 w-5 text-foreground stroke-[1.5]" />
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Cloudflare Workers Native
-                </h3>
-                <p className="text-sm text-theme-text-muted leading-relaxed">
-                  React Server Components cached across Cloudflare&apos;s global network. Publishing triggers an instant, URL-scoped cache purge.
-                </p>
-              </div>
-
-              {/* Feature 2 */}
-              <div className="rounded-xl border border-border bg-background p-6 space-y-3">
-                <div className="h-10 w-10 rounded-lg border border-border bg-theme-bg-subtle flex items-center justify-center">
-                  <Shield className="h-5 w-5 text-foreground stroke-[1.5]" />
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Privacy by Design
-                </h3>
-                <p className="text-sm text-theme-text-muted leading-relaxed">
-                  No tracking cookies, no fingerprinting. Visitor metrics are aggregated via rotating daily SHA-256 hashes honoring DNT and Sec-GPC.
-                </p>
-              </div>
-
-              {/* Feature 3 */}
-              <div className="rounded-xl border border-border bg-background p-6 space-y-3">
-                <div className="h-10 w-10 rounded-lg border border-border bg-theme-bg-subtle flex items-center justify-center">
-                  <Lock className="h-5 w-5 text-foreground stroke-[1.5]" />
-                </div>
-                <h3 className="text-base font-medium text-foreground">
-                  Spam-Shielded Forms
-                </h3>
-                <p className="text-sm text-theme-text-muted leading-relaxed">
-                  Honeypot fields and Cloudflare Turnstile bot verification ensure only genuine messages reach your dashboard inbox.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. Comparison Table: Linkdeck vs Legacy Link Trees */}
-        <section className="border-t border-border/60 py-28 px-6">
-          <div className="mx-auto max-w-4xl text-center">
-            <h2 className="text-h1 text-foreground mb-4">
-              Built for craft, not ads.
-            </h2>
-            <p className="text-base text-theme-text-muted mb-16 max-w-[50ch] mx-auto leading-relaxed">
-              Why engineers and designers leave traditional link aggregators for Linkdeck.
-            </p>
-
-            <div className="overflow-x-auto">
+            {/* Neo-Brutalist Comparison Table */}
+            <div className="overflow-x-auto rounded-2xl border-3 border-black bg-white shadow-[8px_8px_0px_0px_#000000]">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-                    <th className="py-4 pr-6 font-semibold">Capability</th>
-                    <th className="py-4 px-6 font-semibold text-foreground">Linkdeck</th>
-                    <th className="py-4 pl-6 font-semibold">Traditional Link Tools</th>
+                  <tr className="border-b-3 border-black bg-[#FFE600] text-xs font-mono uppercase tracking-wider text-black">
+                    <th className="py-4 px-6 font-black">Capability</th>
+                    <th className="py-4 px-6 font-black bg-[#A6FAE2] border-x-2 border-black">
+                      Linkdeck (Edge)
+                    </th>
+                    <th className="py-4 px-6 font-black">Linktree</th>
+                    <th className="py-4 px-6 font-black">Beacons</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60 text-sm">
+                <tbody className="divide-y-2 divide-black text-xs sm:text-sm font-medium">
                   <tr>
-                    <td className="py-4 pr-6 font-medium text-foreground">Global Response Latency</td>
-                    <td className="py-4 px-6 font-mono text-emerald-600 dark:text-emerald-400">&lt; 10ms (Cloudflare Edge)</td>
-                    <td className="py-4 pl-6 text-theme-text-muted">350ms to 1.2s (Origin servers)</td>
+                    <td className="py-4 px-6 font-bold text-black">Edge Response Latency</td>
+                    <td className="py-4 px-6 font-mono font-black text-black bg-[#A6FAE2]/40 border-x-2 border-black">
+                      &lt; 8ms (Global Cloudflare V8)
+                    </td>
+                    <td className="py-4 px-6 text-black/70">350ms to 1.2s</td>
+                    <td className="py-4 px-6 text-black/70">200ms to 600ms</td>
                   </tr>
                   <tr>
-                    <td className="py-4 pr-6 font-medium text-foreground">Content Capabilities</td>
-                    <td className="py-4 px-6 text-foreground">15 widgets (Projects, Galleries, Forms)</td>
-                    <td className="py-4 pl-6 text-theme-text-muted">Single-column button list only</td>
+                    <td className="py-4 px-6 font-bold text-black">Content Architecture</td>
+                    <td className="py-4 px-6 font-bold text-black bg-[#A6FAE2]/40 border-x-2 border-black">
+                      15 modular widgets (Audio, Projects, Forms)
+                    </td>
+                    <td className="py-4 px-6 text-black/70">Single-column buttons</td>
+                    <td className="py-4 px-6 text-black/70">Fixed builder cards</td>
                   </tr>
                   <tr>
-                    <td className="py-4 pr-6 font-medium text-foreground">Visitor Privacy</td>
-                    <td className="py-4 px-6 text-foreground">Zero tracking cookies, daily hash</td>
-                    <td className="py-4 pl-6 text-theme-text-muted">Third-party tracking pixels and ads</td>
+                    <td className="py-4 px-6 font-bold text-black">Visitor Tracking</td>
+                    <td className="py-4 px-6 font-black text-black bg-[#A6FAE2]/40 border-x-2 border-black">
+                      0 tracking cookies, rotating hashes
+                    </td>
+                    <td className="py-4 px-6 text-black/70">Third-party tracking pixels</td>
+                    <td className="py-4 px-6 text-black/70">Analytics advertising pixels</td>
                   </tr>
                   <tr>
-                    <td className="py-4 pr-6 font-medium text-foreground">Visual Identity</td>
-                    <td className="py-4 px-6 text-foreground">8 curated editorial design systems</td>
-                    <td className="py-4 pl-6 text-theme-text-muted">Generic colorful templates</td>
+                    <td className="py-4 px-6 font-bold text-black">Design &amp; Aesthetics</td>
+                    <td className="py-4 px-6 font-bold text-black bg-[#A6FAE2]/40 border-x-2 border-black">
+                      8 curated design systems + Neo-Brutalism
+                    </td>
+                    <td className="py-4 px-6 text-black/70">Bland generic presets</td>
+                    <td className="py-4 px-6 text-black/70">Standard templates</td>
                   </tr>
                   <tr>
-                    <td className="py-4 pr-6 font-medium text-foreground">Growth Path</td>
-                    <td className="py-4 px-6 text-foreground">Expands seamlessly into personal website</td>
-                    <td className="py-4 pl-6 text-theme-text-muted">Forces rebuild on Framer or Webflow</td>
+                    <td className="py-4 px-6 font-bold text-black">Growth Path</td>
+                    <td className="py-4 px-6 font-bold text-black bg-[#A6FAE2]/40 border-x-2 border-black">
+                      Seamless expansion into full website
+                    </td>
+                    <td className="py-4 px-6 text-black/70">Forces rebuild on Framer</td>
+                    <td className="py-4 px-6 text-black/70">Locked in suite</td>
                   </tr>
                 </tbody>
               </table>
@@ -474,69 +285,166 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 8. Final Call to Action */}
-        <section className="border-t border-border/60 py-28 px-6 bg-theme-bg-subtle/30 text-center">
-          <div className="mx-auto max-w-2xl">
-            <h2 className="text-display max-w-[14ch] mx-auto text-foreground">
-              Claim your Linkdeck today.
+        {/* 8. Interactive FAQ Accordion */}
+        <section id="faq" className="py-20 sm:py-24 px-4 sm:px-6 border-t-3 border-black bg-[#FAF8F5]">
+          <div className="mx-auto max-w-4xl space-y-10 text-center">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-black bg-[#A6FAE2] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000]">
+                <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Frequently Asked</span>
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
+                Questions? Answered.
+              </h2>
+            </div>
+
+            <InteractiveFaq />
+          </div>
+        </section>
+
+        {/* 9. High-Energy Bottom Billboard Banner */}
+        <section className="py-20 sm:py-24 px-4 sm:px-6 border-t-3 border-black bg-[#FAF8F5]">
+          <div className="mx-auto max-w-4xl rounded-3xl border-3 sm:border-4 border-black bg-[#FFE600] p-8 sm:p-14 shadow-[10px_10px_0px_0px_#000000] text-center relative overflow-hidden">
+            {/* Retro Corner Starburst Badges */}
+            <div className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-white px-3.5 py-1 text-xs font-mono font-black uppercase text-black shadow-[2px_2px_0px_0px_#000000] mb-4">
+              <span>✦ CLAIM YOUR CORNER ✦</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-black leading-tight">
+              Claim your corner of the internet today.
             </h2>
-            <p className="mt-4 text-base text-theme-text-muted max-w-[44ch] mx-auto leading-relaxed">
+            <p className="mt-4 text-base sm:text-lg font-medium text-black/85 max-w-[44ch] mx-auto leading-relaxed">
               Set up your profile in under two minutes. Free to start, deployed worldwide on Cloudflare Workers.
             </p>
 
-            <div className="mt-8 max-w-md mx-auto">
+            <div className="mt-8 max-w-lg mx-auto">
               <ClaimHandleForm />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-mono font-black text-black">
+              <span>✓ NO ADS</span>
+              <span>·</span>
+              <span>✓ CUSTOM DOMAIN READY</span>
+              <span>·</span>
+              <span>✓ 100% DATA OWNERSHIP</span>
             </div>
           </div>
         </section>
       </main>
 
-      {/* 9. Editorial Footer */}
-      <footer className="border-t border-border pt-16 pb-8 px-6 bg-background">
-        <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-6">
-          {/* Left: Geometric logo mark + wordmark */}
-          <div className="flex items-center gap-2 text-theme-text-muted">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="11" height="11" rx="1.5" />
-              <rect x="10" y="10" width="11" height="11" rx="1.5" />
-            </svg>
-            <span className="text-sm font-medium tracking-tight text-foreground">
-              Linkdeck
-            </span>
+      {/* 10. Neo-Brutalist Production Footer */}
+      <footer className="border-t-3 border-black pt-14 pb-10 px-6 bg-white relative z-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 border-b-2 border-black text-left">
+            <div className="space-y-3">
+              <span className="inline-block text-xs font-mono font-black uppercase tracking-wider text-black bg-[#FFE600] px-2 py-0.5 border border-black rounded">
+                Product
+              </span>
+              <ul className="space-y-2 text-xs font-bold text-black/80">
+                <li>
+                  <Link href="#widgets" className="hover:underline">
+                    Modular Bento Grid
+                  </Link>
+                </li>
+                <li>
+                  <Link href="#craft" className="hover:underline">
+                    Craft Solutions
+                  </Link>
+                </li>
+                <li>
+                  <Link href="#themes" className="hover:underline">
+                    8 Design Systems
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/deepakmardi22" className="hover:underline">
+                    Live Example Profile
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <span className="inline-block text-xs font-mono font-black uppercase tracking-wider text-black bg-[#A6FAE2] px-2 py-0.5 border border-black rounded">
+                Resources
+              </span>
+              <ul className="space-y-2 text-xs font-bold text-black/80">
+                <li>
+                  <Link href="/dashboard" className="hover:underline">
+                    Widget Editor
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:underline">
+                    Creator Sign In
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/belikedeep/Linkdeck"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    Open Source Repos
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <span className="inline-block text-xs font-mono font-black uppercase tracking-wider text-black bg-[#7DD3FC] px-2 py-0.5 border border-black rounded">
+                Trust &amp; Privacy
+              </span>
+              <ul className="space-y-2 text-xs font-bold text-black/80">
+                <li>0 Tracking Cookies</li>
+                <li>GDPR / DNT / Sec-GPC</li>
+                <li>Cloudflare Turnstile Verified</li>
+                <li>Lightweight V8 Isolates</li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <span className="inline-block text-xs font-mono font-black uppercase tracking-wider text-black bg-[#FF6B8B] px-2 py-0.5 border border-black rounded">
+                Community
+              </span>
+              <ul className="space-y-2 text-xs font-bold text-black/80">
+                <li>
+                  <a
+                    href="https://github.com/belikedeep/Linkdeck"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>GitHub</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </li>
+                <li>
+                  <Link href="/register" className="hover:underline">
+                    Claim Username
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          {/* Right: Navigation links */}
-          <nav className="flex items-center gap-6 text-sm text-theme-text-muted">
-            <Link href="/login" className="hover:text-foreground transition-fast">
-              Sign in
-            </Link>
-            <Link href="/deepakmardi22" className="hover:text-foreground transition-fast">
-              Example page
-            </Link>
-            <a
-              href="https://github.com/belikedeep/Linkdeck"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-foreground transition-fast"
-            >
-              GitHub
-            </a>
-          </nav>
-        </div>
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-black/80">
+            <div className="flex items-center gap-2">
+              <div className="h-6 w-6 rounded bg-[#FFE600] border-2 border-black flex items-center justify-center font-black text-xs">
+                L
+              </div>
+              <span className="font-black text-black text-sm">Linkdeck</span>
+              <span>&copy; 2026. High-performance link-in-bio platform.</span>
+            </div>
 
-        {/* Bottom row */}
-        <div className="mx-auto max-w-5xl mt-8 pt-6 border-t border-border/40 text-center text-xs text-theme-text-muted">
-          &copy; 2026 Linkdeck. Edge-native link-in-bio platform.
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-full border-2 border-black bg-[#A6FAE2] px-3 py-1 font-mono text-xs font-black shadow-[2px_2px_0px_0px_#000000]">
+                <span className="h-2 w-2 rounded-full bg-[#10B981] border border-black animate-pulse" />
+                <span>300+ EDGE NODES ACTIVE</span>
+              </div>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

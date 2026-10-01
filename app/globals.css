@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #111113;
+  --background: #09090b;
+  --foreground: #f4f4f6;
 
-  /* Default Clean Theme Tokens (§9.1) */
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f8;
-  --text: #111113;
-  --text-muted: #5b5b66;
-  --accent: #111113;
-  --border: #e7e7ea;
-  --radius: 12px;
-  --space-widget: 32px;
+  /* Sleek Dark Theme Tokens by Default (Linear / Raycast caliber) */
+  --bg: #09090b;
+  --bg-subtle: #121215;
+  --text: #f4f4f6;
+  --text-muted: #8e8e99;
+  --accent: #f4f4f6;
+  --border: #222226;
+  --radius: 10px;
+  --space-widget: 20px;
   --max-width: 640px;
 
   /* Fonts */
@@ -22,39 +22,36 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Typography Scale */
-  --text-display: 88px;
-  --text-h1: 40px;
-  --text-h2: 22px;
-  --text-body: 16px;
-  --text-small: 14px;
-  --text-micro: 12px;
+  /* Compact Typography Scale */
+  --text-display: 76px;
+  --text-h1: 36px;
+  --text-h2: 20px;
+  --text-body: 14px;
+  --text-small: 13px;
+  --text-micro: 11px;
 
-  /* Spacing Scale (4, 8, 12, 16, 24, 40, 64, 96px) */
+  /* Spacing Scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-6: 24px;
-  --space-10: 40px;
-  --space-16: 64px;
-  --space-24: 96px;
+  --space-6: 20px;
+  --space-10: 28px;
+  --space-16: 40px;
+  --space-24: 56px;
 
-  /* Noise Opacity */
-  --noise-opacity: 0.025;
+  --noise-opacity: 0.035;
 }
 
 .dark {
-  --background: #0b0b0c;
-  --foreground: #f5f5f7;
-
-  /* Clean Theme Tokens Dark (§9.1) */
-  --bg: #0b0b0c;
-  --bg-subtle: #141416;
-  --text: #f5f5f7;
-  --text-muted: #a1a1aa;
-  --accent: #f5f5f7;
-  --border: #26262b;
+  --background: #09090b;
+  --foreground: #f4f4f6;
+  --bg: #09090b;
+  --bg-subtle: #121215;
+  --text: #f4f4f6;
+  --text-muted: #8e8e99;
+  --accent: #f4f4f6;
+  --border: #222226;
 }
 
 body {
@@ -79,15 +76,15 @@ body {
 
 .text-display {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 88px;
-  line-height: 1.02;
+  font-size: 76px;
+  line-height: 1.04;
   letter-spacing: -0.03em;
   font-weight: 400;
 }
 
 @media (max-width: 768px) {
   .text-display {
-    font-size: 48px;
+    font-size: 44px;
     line-height: 1.08;
     letter-spacing: -0.02em;
   }
@@ -95,7 +92,7 @@ body {
 
 .text-h1 {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 40px;
+  font-size: 36px;
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-weight: 400;
@@ -103,35 +100,35 @@ body {
 
 @media (max-width: 768px) {
   .text-h1 {
-    font-size: 32px;
+    font-size: 28px;
     line-height: 1.15;
   }
 }
 
 .text-h2 {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
 .text-body {
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .text-small {
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .text-micro {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 1.35;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-/* Transitions: Strict 140ms ease-out (§design-system) */
+/* Transitions: Strict 140ms ease-out */
 .transition-fast {
   transition-property: all;
   transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
@@ -149,9 +146,62 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: var(--noise-opacity, 0.025);
+  opacity: var(--noise-opacity, 0.035);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   background-repeat: repeat;
+}
+
+/* Ambient Dark Grid / Glow Effect */
+.ambient-glow {
+  background-image:
+    radial-gradient(ellipse 65% 35% at 50% -5%, rgba(94, 106, 210, 0.15), transparent 70%),
+    radial-gradient(ellipse 50% 25% at 50% 20%, rgba(255, 255, 255, 0.02), transparent 60%);
+}
+
+/* Neo-Brutalism System Utilities */
+.shadow-brutal-sm {
+  box-shadow: 2px 2px 0px 0px #000000;
+}
+
+.shadow-brutal {
+  box-shadow: 4px 4px 0px 0px #000000;
+}
+
+.shadow-brutal-lg {
+  box-shadow: 6px 6px 0px 0px #000000;
+}
+
+.shadow-brutal-xl {
+  box-shadow: 8px 8px 0px 0px #000000;
+}
+
+.shadow-brutal-2xl {
+  box-shadow: 12px 12px 0px 0px #000000;
+}
+
+/* Neo architectural grid & dot backgrounds */
+.neo-grid {
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.neo-dots {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+
+/* Tactile Neo Brutal Transitions */
+.transition-brutal {
+  transition-property: transform, box-shadow, background-color, border-color, color;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-duration: 140ms;
+}
+
+.focus-brutal:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -165,4 +215,3 @@ body {
     opacity: 0 !important;
   }
 }
-

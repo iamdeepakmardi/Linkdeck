@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/auth/user";
 import { db } from "@/lib/db";
 import { ProfileEditor } from "@/components/profile/profile-editor";
+import { Sparkles, UserCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Profile & Page Settings — Linkdeck",
@@ -30,13 +31,17 @@ export default async function ProfileSettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8">
-      <div className="mb-8 border-b border-border pb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Profile & Page Settings
+    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8 space-y-8">
+      <div className="border-b border-white/10 pb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-0.5 text-xs font-mono text-purple-300 mb-2">
+          <Sparkles className="h-3 w-3 text-purple-400" />
+          <span>Brand &amp; Domain Configuration</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          Profile &amp; Page Settings
         </h1>
-        <p className="text-sm text-theme-text-muted mt-1">
-          Manage your personal brand, custom Linkdeck handle, search optimization, and edge publish status.
+        <p className="text-sm text-neutral-400 mt-1">
+          Manage your personal branding, custom Linkdeck handle, search optimization, and edge publish status.
         </p>
       </div>
 
