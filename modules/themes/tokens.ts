@@ -14,9 +14,39 @@ export interface ThemeDefinition {
     maxWidth: string;
     fontSans: string;
     fontDisplay: string;
+    fontMono?: string;
+    noiseOpacity?: number;
   };
   darkTokens?: Partial<ThemeDefinition["tokens"]>;
 }
+
+export const CORE_TOKENS = {
+  fontDisplay: "var(--font-display, 'Instrument Serif', Georgia, serif)",
+  fontSans: "var(--font-sans, 'Inter', -apple-system, sans-serif)",
+  fontMono: "var(--font-mono, 'JetBrains Mono', monospace)",
+  typography: {
+    display: { size: "88px", lineHeight: "1.02", letterSpacing: "-0.03em" },
+    h1: { size: "40px", lineHeight: "1.1", letterSpacing: "-0.02em" },
+    h2: { size: "22px", lineHeight: "1.25", letterSpacing: "-0.01em" },
+    body: { size: "16px", lineHeight: "1.6", letterSpacing: "normal" },
+    small: { size: "14px", lineHeight: "1.5", letterSpacing: "normal" },
+    micro: { size: "12px", lineHeight: "1.4", letterSpacing: "+0.08em" },
+  },
+  spacing: {
+    1: "4px",
+    2: "8px",
+    3: "12px",
+    4: "16px",
+    6: "24px",
+    10: "40px",
+    16: "64px",
+    24: "96px",
+  },
+  noiseOpacity: {
+    default: 0.025,
+    zero: 0,
+  },
+} as const;
 
 export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
   // 1. Clean (Default, §9.1)
@@ -35,7 +65,9 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       spaceWidget: "20px",
       maxWidth: "640px",
       fontSans: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      fontDisplay: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontDisplay: 'var(--font-display, "Instrument Serif", Georgia, serif)',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.025,
     },
     darkTokens: {
       bg: "#0b0b0c",
@@ -64,6 +96,8 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       maxWidth: "600px",
       fontSans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontDisplay: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0,
     },
   },
 
@@ -83,7 +117,9 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       spaceWidget: "24px",
       maxWidth: "640px",
       fontSans: 'Georgia, Cambria, "Times New Roman", Times, serif',
-      fontDisplay: 'Georgia, Cambria, "Times New Roman", Times, serif',
+      fontDisplay: 'var(--font-display, "Instrument Serif", Georgia, serif)',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.025,
     },
   },
 
@@ -104,6 +140,8 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       maxWidth: "620px",
       fontSans: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
       fontDisplay: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.025,
     },
   },
 
@@ -124,6 +162,8 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       maxWidth: "640px",
       fontSans: 'Impact, -apple-system, BlinkMacSystemFont, sans-serif',
       fontDisplay: 'Impact, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.025,
     },
   },
 
@@ -144,6 +184,8 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       maxWidth: "680px",
       fontSans: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
       fontDisplay: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      fontMono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      noiseOpacity: 0,
     },
   },
 
@@ -163,7 +205,9 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       spaceWidget: "20px",
       maxWidth: "640px",
       fontSans: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
-      fontDisplay: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontDisplay: 'var(--font-display, "Instrument Serif", Georgia, serif)',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.025,
     },
   },
 
@@ -184,6 +228,8 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       maxWidth: "640px",
       fontSans: 'Menlo, Monaco, Consolas, "Liberation Mono", monospace',
       fontDisplay: 'Menlo, Monaco, Consolas, "Liberation Mono", monospace',
+      fontMono: 'Menlo, Monaco, Consolas, "Liberation Mono", monospace',
+      noiseOpacity: 0,
     },
   },
 };
@@ -210,6 +256,13 @@ export function getThemeCssVariables(
 ): React.CSSProperties {
   const theme = getTheme(themeId);
   const t = theme.tokens;
+  const isZeroNoise = ["minimal", "mono", "terminal"].includes(theme.id);
+  const noiseOpacity =
+    t.noiseOpacity !== undefined
+      ? t.noiseOpacity
+      : isZeroNoise
+      ? 0
+      : 0.025;
 
   return {
     "--bg": overrides?.bg || t.bg,
@@ -223,6 +276,8 @@ export function getThemeCssVariables(
     "--max-width": t.maxWidth,
     "--font-sans": t.fontSans,
     "--font-display": t.fontDisplay,
+    "--font-mono": t.fontMono || 'var(--font-mono, "JetBrains Mono", monospace)',
+    "--noise-opacity": noiseOpacity.toString(),
     fontFamily: t.fontSans,
   } as React.CSSProperties;
 }
@@ -232,6 +287,14 @@ export const THEMES = SHIPPED_THEMES;
 
 export function getThemeTokens(themeId?: string) {
   const theme = getTheme(themeId);
+  const isZeroNoise = ["minimal", "mono", "terminal"].includes(theme.id);
+  const noiseOpacity =
+    theme.tokens.noiseOpacity !== undefined
+      ? theme.tokens.noiseOpacity
+      : isZeroNoise
+      ? 0
+      : 0.025;
+
   return {
     "--bg": theme.tokens.bg,
     "--bg-subtle": theme.tokens.bgSubtle,
@@ -244,6 +307,8 @@ export function getThemeTokens(themeId?: string) {
     "--max-width": theme.tokens.maxWidth,
     "--font-sans": theme.tokens.fontSans,
     "--font-display": theme.tokens.fontDisplay,
+    "--font-mono": theme.tokens.fontMono || 'var(--font-mono, "JetBrains Mono", monospace)',
+    "--noise-opacity": noiseOpacity.toString(),
   };
 }
 

@@ -29,6 +29,11 @@ const config: Config = {
       maxWidth: {
         theme: "var(--max-width)",
       },
+      fontFamily: {
+        display: ["var(--font-display)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
+      },
     },
   },
   plugins: [tailwindcssAnimate],
