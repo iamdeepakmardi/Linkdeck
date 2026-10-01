@@ -29,7 +29,12 @@ import {
 import { WidgetLibrary } from "./widget-library";
 import { SortableWidgetItem } from "./sortable-widget-item";
 import { SettingsPanel } from "./settings-panel";
+import Link from "next/link";
+import { ThemePicker } from "@/components/themes/theme-picker";
+import { ExpandModal } from "@/components/expansion/expand-modal";
+import { getThemeCssVariables } from "@/modules/themes/tokens";
 import {
+  ArrowLeft,
   ExternalLink,
   Laptop,
   Palette,
@@ -37,9 +42,6 @@ import {
   Sparkles,
   Undo2,
 } from "lucide-react";
-import { ThemePicker } from "@/components/themes/theme-picker";
-import { ExpandModal } from "@/components/expansion/expand-modal";
-import { getThemeCssVariables } from "@/modules/themes/tokens";
 
 interface EditorShellProps {
   page: {
@@ -301,19 +303,24 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
           </button>
         </div>
 
-        {/* Desktop Title & Live Link */}
-        <div className="hidden lg:flex items-center gap-3">
-          <span className="text-xs font-semibold text-foreground">
-            {page.title || `@${page.username}`}
-          </span>
+        {/* Desktop Title & Live Link: Notion-style back arrow + title, slug link */}
+        <div className="hidden lg:flex items-center gap-2.5">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs text-theme-text-muted hover:text-foreground transition duration-140 ease-out"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="font-medium text-foreground">{page.title || page.username}</span>
+          </Link>
+          <span className="text-border text-xs">/</span>
           <a
             href={`/${page.username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] text-theme-text-muted hover:text-foreground transition"
+            className="inline-flex items-center gap-1 text-[11px] font-mono text-theme-text-muted hover:text-foreground transition duration-140 ease-out"
           >
-            <span>Preview live link</span>
             <ExternalLink className="h-3 w-3" />
+            <span>/{page.username}</span>
           </a>
         </div>
 
@@ -407,18 +414,28 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
 
         {/* Center Pane: WYSIWYG Page Canvas */}
         <div
-          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center ${
+          style={getThemeCssVariables(currentTheme)}
+          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-theme-bg transition-colors duration-140 ${
             mobileTab === "canvas" ? "flex" : "hidden lg:flex"
           }`}
         >
           <div
-            style={getThemeCssVariables(currentTheme)}
-            className={`w-full transition-all duration-200 ${
+            className={`w-full transition-all duration-140 ${
               previewMode === "mobile"
-                ? "max-w-[420px] rounded-[36px] border-4 border-foreground/10 bg-theme-bg shadow-lg p-5 my-auto"
-                : "max-w-[640px] rounded-2xl border border-border bg-theme-bg p-6 my-auto"
+                ? "max-w-[420px] rounded-[36px] border border-theme-border bg-theme-bg shadow-sm p-5 my-auto"
+                : "max-w-[640px] rounded-2xl border border-theme-border bg-theme-bg p-6 my-auto"
             }`}
           >
+            {/* Device Frame URL bar strip */}
+            <div className="mb-4 flex items-center justify-center">
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-theme-border/60 bg-theme-bg-subtle/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
+                <span className="text-[11px] font-mono text-theme-text-muted select-all">
+                  linkdeck.app/{page.username}
+                </span>
+              </div>
+            </div>
+
             <div className="mb-4 text-center">
               <span className="text-[11px] font-mono uppercase tracking-wider text-theme-text-muted">
                 Canvas Preview ({widgets.length} widgets · Theme: {currentTheme})

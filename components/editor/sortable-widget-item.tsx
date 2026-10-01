@@ -9,8 +9,6 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
-  Eye,
-  EyeOff,
   GripVertical,
   Trash2,
 } from "lucide-react";
@@ -19,7 +17,7 @@ interface SortableWidgetItemProps {
   widget: WidgetInstance;
   isSelected: boolean;
   onSelect: () => void;
-  onToggle: () => void;
+  onToggle?: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
   onMoveUp: () => void;
@@ -63,12 +61,25 @@ export function SortableWidgetItem({
       ref={setNodeRef}
       style={style}
       onClick={onSelect}
-      className={`group relative rounded-xl border p-3.5 transition-all cursor-pointer ${
+      className={`group relative rounded-xl border p-3.5 transition-all duration-140 ease-out cursor-pointer ${
         isSelected
-          ? "border-foreground bg-theme-bg-subtle/80 ring-1 ring-foreground"
-          : "border-border bg-background hover:border-theme-text/60"
+          ? "border-theme-border bg-theme-bg-subtle/40 outline outline-1 outline-theme-accent outline-offset-4"
+          : "border-border bg-background hover:border-theme-text/40"
       }`}
     >
+      {/* Grip handle in the top-left of the selected widget */}
+      {isSelected && (
+        <div
+          {...attributes}
+          {...listeners}
+          className="absolute -top-2.5 -left-2.5 h-5 w-5 rounded bg-background border border-theme-accent flex items-center justify-center text-foreground cursor-grab active:cursor-grabbing touch-none z-10"
+          title="Drag to reorder"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <GripVertical className="h-3 w-3" />
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-3">
         {/* Drag Handle & Info */}
         <div className="flex items-center gap-3 min-w-0">
@@ -125,21 +136,6 @@ export function SortableWidgetItem({
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
           </div>
-
-          {/* Visibility Toggle */}
-          <button
-            type="button"
-            onClick={onToggle}
-            title={widget.enabled ? "Hide widget" : "Show widget"}
-            aria-label={widget.enabled ? "Hide widget" : "Show widget"}
-            className="p-1.5 text-theme-text-muted hover:text-foreground transition rounded hover:bg-theme-bg-subtle"
-          >
-            {widget.enabled ? (
-              <Eye className="h-3.5 w-3.5" />
-            ) : (
-              <EyeOff className="h-3.5 w-3.5 text-amber-500" />
-            )}
-          </button>
 
           {/* Duplicate */}
           <button
