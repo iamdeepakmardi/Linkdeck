@@ -98,7 +98,7 @@ function ProjectCardEditor({
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
         >
           <option value="cover">Featured with Cover Image</option>
-          <option value="compact">Compact Card</option>
+          <option value="compact">Compact Row Card</option>
         </select>
       </div>
     </div>
@@ -119,9 +119,11 @@ function ProjectCardRenderer({
         .filter(Boolean)
     : [];
 
+  const isCompact = settings.layout === "compact";
+
   const cardElement = (
-    <article className="group overflow-hidden rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg hover:border-theme-text transition-colors">
-      {settings.layout === "cover" && safeImg && safeImg !== "#" && (
+    <article className="group overflow-hidden rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg hover:border-theme-text/60 transition-all duration-140 ease-out shadow-xs">
+      {!isCompact && safeImg && safeImg !== "#" && (
         <div className="aspect-[16/9] w-full overflow-hidden bg-theme-bg-subtle border-b border-theme-border">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -133,30 +135,44 @@ function ProjectCardRenderer({
         </div>
       )}
 
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3 mb-2">
-          <h4 className="text-base font-semibold text-theme-text group-hover:text-theme-text transition-colors">
-            {sanitizePlainText(content.title)}
-          </h4>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-theme-text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-theme-text" />
-        </div>
-
-        <p className="text-sm leading-relaxed text-theme-text-muted mb-4">
-          {sanitizePlainText(content.description)}
-        </p>
-
-        {tagList.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {tagList.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-theme-border bg-theme-bg-subtle px-2 py-0.5 text-[10px] font-medium text-theme-text-muted"
-              >
-                {tag}
-              </span>
-            ))}
+      <div className={`p-5 ${isCompact && safeImg && safeImg !== "#" ? "flex items-start gap-4" : ""}`}>
+        {isCompact && safeImg && safeImg !== "#" && (
+          <div className="h-16 w-16 shrink-0 rounded-lg overflow-hidden border border-theme-border bg-theme-bg-subtle">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={safeImg}
+              alt={content.title}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
           </div>
         )}
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-3 mb-1.5">
+            <h4 className="text-base font-semibold text-theme-text group-hover:text-theme-text transition-colors">
+              {sanitizePlainText(content.title)}
+            </h4>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-theme-text-muted transition-transform duration-140 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-theme-text" />
+          </div>
+
+          <p className="text-sm leading-relaxed text-theme-text-muted mb-3.5 line-clamp-3">
+            {sanitizePlainText(content.description)}
+          </p>
+
+          {tagList.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {tagList.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-md border border-theme-border bg-theme-bg-subtle px-2 py-0.5 text-[10px] font-medium text-theme-text-muted"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -180,18 +196,18 @@ function ProjectCardRenderer({
 export const projectCardWidget: WidgetDefinition<ProjectCardContent, ProjectCardSettings> = {
   type: "projectCard",
   name: "Project Card",
-  description: "Showcase a featured project with cover image, tags, and direct link.",
+  description: "Showcase case studies and repositories with cover image, tags, and link.",
   category: "content",
   icon: FolderGit2,
   schemaVersion: 1,
   contentSchema: projectCardContentSchema,
   settingsSchema: projectCardSettingsSchema,
   defaultContent: {
-    title: "Linkdeck Platform",
-    description: "Extensible link-in-bio platform built on Cloudflare Workers, Next.js 15, and Supabase.",
-    url: "https://github.com",
+    title: "Hyperbase Edge Proxy",
+    description: "High-performance distributed database proxy with edge connection pooling and sub-millisecond cache.",
+    url: "https://github.com/example/hyperbase",
     imageUrl: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
-    tags: "TypeScript, Workers, Next.js, Postgres",
+    tags: "TypeScript, Edge, Postgres",
   },
   defaultSettings: {
     layout: "cover",

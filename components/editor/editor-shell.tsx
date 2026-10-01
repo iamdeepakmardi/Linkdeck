@@ -32,15 +32,20 @@ import { SettingsPanel } from "./settings-panel";
 import Link from "next/link";
 import { ThemePicker } from "@/components/themes/theme-picker";
 import { ExpandModal } from "@/components/expansion/expand-modal";
-import { getThemeCssVariables } from "@/modules/themes/tokens";
+import { getThemeCssVariables, getThemeAtmosphereClasses, SHIPPED_THEMES } from "@/modules/themes/tokens";
 import {
   ArrowLeft,
   ExternalLink,
   Laptop,
   Palette,
   Smartphone,
+  Tablet,
   Sparkles,
   Undo2,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
+  Plus,
 } from "lucide-react";
 
 interface EditorShellProps {
@@ -61,7 +66,7 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
   const [selectedWidgetId, setSelectedWidgetId] = useState<string | null>(
     initialWidgets[0]?.id || null
   );
-  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("mobile");
+  const [previewMode, setPreviewMode] = useState<"mobile" | "tablet" | "desktop">("mobile");
   const [mobileTab, setMobileTab] = useState<"library" | "canvas" | "settings">("canvas");
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved");
   const [isExpandModalOpen, setIsExpandModalOpen] = useState(false);
@@ -262,19 +267,21 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
     };
   }, []);
 
+  const activeThemeMeta = SHIPPED_THEMES[currentTheme] || SHIPPED_THEMES.clean;
+
   return (
-    <div className="flex h-[calc(100vh-65px)] flex-col bg-[#FAF8F5] overflow-hidden">
-      {/* Editor Sub-Header Toolbar */}
-      <div className="flex h-14 items-center justify-between border-b-2 border-black bg-white px-4 shrink-0">
+    <div className="flex h-[calc(100vh-65px)] flex-col bg-background overflow-hidden selection:bg-foreground selection:text-background">
+      {/* Sleek Sub-Header Toolbar */}
+      <div className="flex h-14 items-center justify-between border-b border-border bg-background/95 backdrop-blur-md px-4 shrink-0 z-20">
         {/* Mobile Tab Selectors */}
         <div className="flex lg:hidden items-center gap-1.5">
           <button
             type="button"
             onClick={() => setMobileTab("library")}
-            className={`border-2 border-black px-2.5 py-1 text-xs font-black uppercase tracking-wider transition-all duration-140 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-140 ${
               mobileTab === "library"
-                ? "bg-[#FFE600] text-black shadow-[2px_2px_0px_#000]"
-                : "bg-white text-black hover:bg-[#FAF8F5]"
+                ? "bg-foreground text-background shadow-xs"
+                : "bg-muted/50 text-foreground hover:bg-muted"
             }`}
           >
             Library
@@ -282,10 +289,10 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
           <button
             type="button"
             onClick={() => setMobileTab("canvas")}
-            className={`border-2 border-black px-2.5 py-1 text-xs font-black uppercase tracking-wider transition-all duration-140 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-140 ${
               mobileTab === "canvas"
-                ? "bg-[#FFE600] text-black shadow-[2px_2px_0px_#000]"
-                : "bg-white text-black hover:bg-[#FAF8F5]"
+                ? "bg-foreground text-background shadow-xs"
+                : "bg-muted/50 text-foreground hover:bg-muted"
             }`}
           >
             Canvas ({widgets.length})
@@ -293,10 +300,10 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
           <button
             type="button"
             onClick={() => setMobileTab("settings")}
-            className={`border-2 border-black px-2.5 py-1 text-xs font-black uppercase tracking-wider transition-all duration-140 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-140 ${
               mobileTab === "settings"
-                ? "bg-[#FFE600] text-black shadow-[2px_2px_0px_#000]"
-                : "bg-white text-black hover:bg-[#FAF8F5]"
+                ? "bg-foreground text-background shadow-xs"
+                : "bg-muted/50 text-foreground hover:bg-muted"
             }`}
           >
             Settings
@@ -304,97 +311,129 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
         </div>
 
         {/* Desktop Title & Live Link */}
-        <div className="hidden lg:flex items-center gap-2.5">
+        <div className="hidden lg:flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 border-2 border-black bg-white px-3 py-1.5 text-xs font-black uppercase tracking-wide text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-all duration-140"
           >
-            <ArrowLeft className="h-3.5 w-3.5 stroke-[2.5]" />
-            <span>{page.title || page.username}</span>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="truncate max-w-[160px] font-semibold">{page.title || page.username}</span>
           </Link>
+
           <a
             href={`/${page.username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 border-2 border-black bg-[#A6FAE2] px-3 py-1.5 text-xs font-mono font-bold text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-muted/40 hover:bg-muted px-3 py-1.5 text-xs font-mono font-medium text-foreground transition-all duration-140"
           >
-            <ExternalLink className="h-3 w-3 stroke-[2.5]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>/{page.username}</span>
+            <ExternalLink className="h-3 w-3 opacity-60 ml-0.5" />
           </a>
         </div>
 
         {/* Center: Device Preview Toggle & Expansion / Theme Buttons */}
         <div className="flex items-center gap-2">
+          {/* Quick Theme Selector Button with Swatch */}
+          <button
+            type="button"
+            onClick={() => setIsThemeDrawerOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background hover:bg-muted/60 px-3 py-1.5 text-xs font-medium text-foreground transition-all duration-140 cursor-pointer shadow-xs"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-full shrink-0 border border-black/20"
+              style={{ backgroundColor: activeThemeMeta.tokens.accent }}
+            />
+            <span className="hidden sm:inline font-semibold">Theme:</span>
+            <span className="font-mono text-[11px] capitalize">{activeThemeMeta.name}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setIsExpandModalOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 border-2 border-black bg-[#FFE600] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted/60 px-3 py-1.5 text-xs font-medium text-foreground transition-all duration-140 cursor-pointer shadow-xs"
           >
-            <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
-            <span>Expand Page</span>
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+            <span>Expand</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setIsThemeDrawerOpen(!isThemeDrawerOpen)}
-            className={`inline-flex items-center gap-1.5 border-2 border-black px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140 ${
-              isThemeDrawerOpen
-                ? "bg-[#7DD3FC]"
-                : "bg-white"
-            }`}
-          >
-            <Palette className="h-3.5 w-3.5 stroke-[2.5]" />
-            <span>Theme</span>
-          </button>
-
-          <div className="flex items-center border-2 border-black bg-[#FAF8F5] p-0.5 shadow-[2px_2px_0px_#000]">
+          {/* Viewport Width Switcher */}
+          <div className="flex items-center rounded-xl border border-border bg-muted/30 p-1">
             <button
               type="button"
               onClick={() => setPreviewMode("mobile")}
-              title="Mobile preview"
+              title="Mobile View (390px)"
               aria-label="Toggle mobile preview"
-              className={`p-1.5 transition ${
+              className={`p-1.5 rounded-lg transition-all duration-140 ${
                 previewMode === "mobile"
-                  ? "bg-black text-white"
-                  : "text-black hover:bg-neutral-200"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-theme-text-muted hover:text-foreground"
               }`}
             >
-              <Smartphone className="h-4 w-4 stroke-[2.5]" />
+              <Smartphone className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewMode("tablet")}
+              title="Tablet View (640px)"
+              aria-label="Toggle tablet preview"
+              className={`p-1.5 rounded-lg transition-all duration-140 ${
+                previewMode === "tablet"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-theme-text-muted hover:text-foreground"
+              }`}
+            >
+              <Tablet className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => setPreviewMode("desktop")}
-              title="Desktop preview"
+              title="Desktop View (820px)"
               aria-label="Toggle desktop preview"
-              className={`p-1.5 transition ${
+              className={`p-1.5 rounded-lg transition-all duration-140 ${
                 previewMode === "desktop"
-                  ? "bg-black text-white"
-                  : "text-black hover:bg-neutral-200"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-theme-text-muted hover:text-foreground"
               }`}
             >
-              <Laptop className="h-4 w-4 stroke-[2.5]" />
+              <Laptop className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Right Status */}
+        {/* Right Status Indicator */}
         <div className="flex items-center gap-3">
           {lastDeletedWidget && (
             <button
               type="button"
               onClick={handleUndoDelete}
-              className="inline-flex items-center gap-1 text-xs font-black uppercase text-black hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
             >
-              <Undo2 className="h-3.5 w-3.5 stroke-[2.5]" />
-              <span>Undo</span>
+              <Undo2 className="h-3.5 w-3.5" />
+              <span>Undo Delete</span>
             </button>
           )}
 
           <div className="text-right">
-            <span className="border border-black bg-white px-2.5 py-1 text-[10px] font-mono font-black uppercase text-black shadow-[1px_1px_0px_#000]">
-              {saveStatus === "saving" && "Saving…"}
-              {saveStatus === "saved" && "Saved"}
-              {saveStatus === "error" && "Error"}
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-mono border border-border bg-muted/30">
+              {saveStatus === "saving" && (
+                <>
+                  <Loader2 className="h-3 w-3 animate-spin text-amber-500" />
+                  <span>Saving…</span>
+                </>
+              )}
+              {saveStatus === "saved" && (
+                <>
+                  <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                  <span>Saved</span>
+                </>
+              )}
+              {saveStatus === "error" && (
+                <>
+                  <AlertCircle className="h-3 w-3 text-red-500" />
+                  <span>Error</span>
+                </>
+              )}
             </span>
           </div>
         </div>
@@ -404,7 +443,7 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Pane: Widget Library */}
         <div
-          className={`w-full lg:w-72 shrink-0 border-r-2 border-black bg-white ${
+          className={`w-full lg:w-80 shrink-0 border-r border-border bg-background ${
             mobileTab === "library" ? "block" : "hidden lg:block"
           }`}
         >
@@ -413,58 +452,106 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
 
         {/* Center Pane: WYSIWYG Page Canvas */}
         <div
-          style={getThemeCssVariables(currentTheme)}
-          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-[#FAF8F5] transition-colors duration-140 ${
+          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-muted/20 neo-grid transition-colors duration-140 ${
             mobileTab === "canvas" ? "flex" : "hidden lg:flex"
           }`}
         >
+          {/* Universal Titanium Device Bezel Mockup */}
           <div
-            className={`w-full transition-all duration-140 ${
+            className={`w-full transition-all duration-140 flex flex-col my-auto ${
               previewMode === "mobile"
-                ? "max-w-[420px] rounded-[36px] border-4 border-black bg-white shadow-[8px_8px_0px_#000] p-6 my-auto"
-                : "max-w-[640px] rounded-2xl border-4 border-black bg-white shadow-[8px_8px_0px_#000] p-6 my-auto"
+                ? "max-w-[410px] rounded-[44px] border-[5px] border-zinc-800/90 bg-zinc-950 shadow-2xl overflow-hidden"
+                : previewMode === "tablet"
+                ? "max-w-[640px] rounded-[36px] border-[5px] border-zinc-800/90 bg-zinc-950 shadow-2xl overflow-hidden"
+                : "max-w-[820px] rounded-3xl border-[4px] border-zinc-800/90 bg-zinc-950 shadow-2xl overflow-hidden"
             }`}
           >
-            {/* Device Frame URL bar strip */}
-            <div className="mb-5 flex items-center justify-center">
-              <div className="flex items-center gap-2 px-3.5 py-1 border-2 border-black bg-[#FAF8F5] shadow-[2px_2px_0px_#000]">
-                <span className="h-2 w-2 rounded-full border border-black bg-[#A6FAE2]" />
-                <span className="text-[11px] font-mono font-bold text-black select-all">
-                  linkdeck.dev/{page.username}
-                </span>
+            {/* Top Device Bezel Status Bar */}
+            <div className="bg-zinc-900/90 border-b border-white/10 px-5 py-2.5 flex items-center justify-between select-none text-zinc-300">
+              {/* Dynamic Island Speaker / Punchhole */}
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                <span className="h-2.5 w-10 rounded-full bg-zinc-800" />
               </div>
-            </div>
 
-            <div className="mb-4 text-center">
-              <span className="border border-black bg-black text-white px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider">
-                Preview ({widgets.length} widgets · Theme: {currentTheme})
-              </span>
-            </div>
+              {/* Minimal Centered URL Slug */}
+              <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/40 border border-white/10 text-[11px] font-mono text-zinc-300 select-all">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>linkdeck.dev/{page.username}</span>
+              </div>
 
-            {/* Dnd Sortable Container */}
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={widgets.map((w) => w.id)}
-                strategy={verticalListSortingStrategy}
+              {/* Quick Theme Badge */}
+              <button
+                type="button"
+                onClick={() => setIsThemeDrawerOpen(true)}
+                className="px-2 py-0.5 rounded-md border border-white/15 bg-white/10 text-white text-[10px] font-mono font-medium hover:bg-white/20 transition-all cursor-pointer"
+                title="Click to change theme"
               >
-                <div className="space-y-3">
-                  {widgets.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-theme-text-muted">
-                      Your canvas is empty. Choose a widget from the library to get started.
-                    </div>
-                  ) : (
-                    widgets.map((widget, index) => {
-                      const def = getWidgetDefinition(widget.type);
-                      const RendererComponent = def?.Renderer;
+                {currentTheme}
+              </button>
+            </div>
 
-                      return (
-                        <div key={widget.id} className="space-y-1.5">
+            {/* Live Screen Canvas with Selected Theme's Exact Colors & Atmosphere */}
+            <div
+              data-theme={currentTheme}
+              style={getThemeCssVariables(currentTheme)}
+              className={`p-6 sm:p-8 min-h-[560px] w-full flex-1 flex flex-col justify-between transition-colors duration-140 noise-bg ${getThemeAtmosphereClasses(
+                currentTheme
+              )}`}
+            >
+              {/* Dnd Sortable Container */}
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={widgets.map((w) => w.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-4">
+                    {widgets.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-current/30 p-10 text-center space-y-4">
+                        <div className="text-sm font-medium opacity-80">
+                          Your page is empty. Choose a starter block or pick from the library on the left:
+                        </div>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAddWidget("profileHeader")}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-current/40 px-3 py-1.5 text-xs font-medium hover:bg-current/10 transition-colors"
+                          >
+                            <Plus className="h-3 w-3" />
+                            Profile Header
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAddWidget("linkButton")}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-current/40 px-3 py-1.5 text-xs font-medium hover:bg-current/10 transition-colors"
+                          >
+                            <Plus className="h-3 w-3" />
+                            Link Button
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAddWidget("projectCard")}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-current/40 px-3 py-1.5 text-xs font-medium hover:bg-current/10 transition-colors"
+                          >
+                            <Plus className="h-3 w-3" />
+                            Project Card
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      widgets.map((widget, index) => {
+                        const def = getWidgetDefinition(widget.type);
+                        const RendererComponent = def?.Renderer;
+
+                        return (
                           <SortableWidgetItem
+                            key={widget.id}
                             widget={widget}
+                            currentTheme={currentTheme}
                             isSelected={selectedWidgetId === widget.id}
                             onSelect={() => {
                               setSelectedWidgetId(widget.id);
@@ -477,11 +564,9 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
                             onMoveDown={() => handleMoveDown(index)}
                             isFirst={index === 0}
                             isLast={index === widgets.length - 1}
-                          />
-
-                          {/* Live Render Preview below item */}
-                          {widget.enabled && RendererComponent && (
-                            <div className="px-1 py-1">
+                          >
+                            {/* Live Theme-Native Widget Rendered Directly */}
+                            {RendererComponent && (
                               <RendererComponent
                                 content={widget.content}
                                 settings={widget.settings}
@@ -489,21 +574,26 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
                                 widgetId={widget.id}
                                 pageId={page.id}
                               />
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </SortableContext>
-            </DndContext>
+                            )}
+                          </SortableWidgetItem>
+                        );
+                      })
+                    )}
+                  </div>
+                </SortableContext>
+              </DndContext>
+
+              {/* Minimal Brand Slug in Phone Preview */}
+              <div className="mt-12 text-center opacity-40 text-[10px] font-mono select-none">
+                linkdeck · {currentTheme}
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Right Pane: Contextual Settings Panel */}
         <div
-          className={`w-full lg:w-80 shrink-0 ${
+          className={`w-full lg:w-80 shrink-0 border-l border-border bg-background ${
             mobileTab === "settings" ? "block" : "hidden lg:block"
           }`}
         >
@@ -523,14 +613,14 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
 
       {/* Theme Drawer / Modal */}
       {isThemeDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
           <div className="w-full max-w-4xl rounded-2xl border border-border bg-background p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-sm text-foreground">Select Page Theme</h3>
               <button
                 type="button"
                 onClick={() => setIsThemeDrawerOpen(false)}
-                className="text-theme-text-muted hover:text-foreground text-xs"
+                className="text-theme-text-muted hover:text-foreground text-xs px-2.5 py-1 rounded-md hover:bg-muted transition-colors cursor-pointer"
               >
                 Close
               </button>

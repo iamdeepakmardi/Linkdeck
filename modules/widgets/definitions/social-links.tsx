@@ -9,6 +9,7 @@ import {
   Linkedin,
   Youtube,
   Instagram,
+  Music,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -22,6 +23,7 @@ export type SocialPlatform =
   | "youtube"
   | "instagram"
   | "email"
+  | "spotify"
   | "website";
 
 const socialItemSchema = z.object({
@@ -33,6 +35,7 @@ const socialItemSchema = z.object({
     "youtube",
     "instagram",
     "email",
+    "spotify",
     "website",
   ]),
   url: z.string().trim().min(1),
@@ -44,6 +47,7 @@ export const socialLinksContentSchema = z.object({
 
 export const socialLinksSettingsSchema = z.object({
   size: z.enum(["small", "medium", "large"]).default("medium"),
+  style: z.enum(["minimal", "pill", "card"]).default("minimal"),
 });
 
 export type SocialLinksContent = z.infer<typeof socialLinksContentSchema>;
@@ -56,6 +60,7 @@ const PLATFORM_ICONS: Record<SocialPlatform, React.ComponentType<{ className?: s
   youtube: Youtube,
   instagram: Instagram,
   email: Mail,
+  spotify: Music,
   website: Globe,
 };
 
@@ -98,66 +103,89 @@ function SocialLinksEditor({
           className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:underline"
         >
           <Plus className="h-3 w-3" />
-          Add profile
+          Add link
         </button>
       </div>
 
-      <div className="space-y-2">
-        {content.links.map((item, idx) => (
+      <div className="space-y-3">
+        {content.links.map((link, idx) => (
           <div
-            key={item.id}
-            className="flex items-center gap-2 rounded-lg border border-border bg-theme-bg-subtle p-2"
+            key={link.id}
+            className="rounded-lg border border-border bg-theme-bg-subtle p-3 space-y-2 relative"
           >
-            <select
-              value={item.platform}
-              onChange={(e) =>
-                updateSocial(idx, { platform: e.target.value as SocialPlatform })
-              }
-              className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
-            >
-              <option value="github">GitHub</option>
-              <option value="twitter">X / Twitter</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="youtube">YouTube</option>
-              <option value="instagram">Instagram</option>
-              <option value="email">Email</option>
-              <option value="website">Website</option>
-            </select>
+            <div className="flex items-center justify-between gap-2">
+              <select
+                value={link.platform}
+                onChange={(e) =>
+                  updateSocial(idx, { platform: e.target.value as SocialPlatform })
+                }
+                className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none capitalize"
+              >
+                <option value="github">GitHub</option>
+                <option value="twitter">X / Twitter</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="youtube">YouTube</option>
+                <option value="instagram">Instagram</option>
+                <option value="spotify">Spotify</option>
+                <option value="email">Email</option>
+                <option value="website">Website</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={() => removeSocial(idx)}
+                className="text-theme-text-muted hover:text-red-500 p-1"
+                title="Remove link"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
             <input
               type="text"
-              value={item.url}
+              value={link.url}
               onChange={(e) => updateSocial(idx, { url: e.target.value })}
               placeholder="https://..."
-              className="flex-1 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+              className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
             />
-
-            <button
-              type="button"
-              onClick={() => removeSocial(idx)}
-              className="text-theme-text-muted hover:text-red-500 p-1"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
           </div>
         ))}
       </div>
 
-      <div className="pt-2 border-t border-border">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
-          Icon Size
-        </label>
-        <select
-          value={settings.size}
-          onChange={(e) =>
-            onChangeSettings({ size: e.target.value as "small" | "medium" | "large" })
-          }
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
-        >
-          <option value="small">Compact (16px)</option>
-          <option value="medium">Standard (18px) — Clean Spec</option>
-          <option value="large">Spacious (22px)</option>
-        </select>
+      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+            Icon Size
+          </label>
+          <select
+            value={settings.size}
+            onChange={(e) =>
+              onChangeSettings({ size: e.target.value as "small" | "medium" | "large" })
+            }
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
+          >
+            <option value="small">Compact</option>
+            <option value="medium">Standard</option>
+            <option value="large">Spacious</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+            Display Style
+          </label>
+          <select
+            value={settings.style || "minimal"}
+            onChange={(e) =>
+              onChangeSettings({ style: e.target.value as "minimal" | "pill" | "card" })
+            }
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
+          >
+            <option value="minimal">Minimal Row</option>
+            <option value="pill">Bordered Pills</option>
+            <option value="card">Rounded Cards</option>
+          </select>
+        </div>
       </div>
     </div>
   );
@@ -174,8 +202,14 @@ function SocialLinksRenderer({
     large: "h-5 w-5",
   }[settings.size || "medium"];
 
+  const containerClasses = {
+    minimal: "p-2.5 text-theme-text-muted hover:text-theme-text transition-colors rounded-lg hover:bg-theme-bg-subtle",
+    pill: "p-2.5 text-theme-text-muted hover:text-theme-text transition-all rounded-full border border-theme-border bg-theme-bg hover:border-theme-text/50",
+    card: "p-3 text-theme-text-muted hover:text-theme-text transition-all rounded-xl border border-theme-border bg-theme-bg hover:border-theme-text/50",
+  }[settings.style || "minimal"];
+
   return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5 py-2">
+    <div className="flex flex-wrap items-center justify-center gap-2 py-2">
       {content.links.map((link) => {
         const Icon = PLATFORM_ICONS[link.platform] || Globe;
         const safeHref =
@@ -184,7 +218,7 @@ function SocialLinksRenderer({
             : sanitizeUrl(link.url);
 
         const iconButton = (
-          <div className="p-3 text-theme-text-muted hover:text-theme-text transition-colors rounded-lg hover:bg-theme-bg-subtle">
+          <div className={containerClasses}>
             <Icon className={iconSizeClasses} />
             <span className="sr-only">{link.platform}</span>
           </div>
@@ -229,6 +263,7 @@ export const socialLinksWidget: WidgetDefinition<SocialLinksContent, SocialLinks
   },
   defaultSettings: {
     size: "medium",
+    style: "minimal",
   },
   Editor: SocialLinksEditor,
   Renderer: SocialLinksRenderer,

@@ -18,8 +18,10 @@ const nextConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https:",
-      "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://w.soundcloud.com https://www.loom.com https://challenges.cloudflare.com",
-      "connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com",
+      // Core + Zero-Connector Integration Engine embed sources
+      "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://w.soundcloud.com https://www.loom.com https://challenges.cloudflare.com https://cal.com https://calendly.com https://tally.so https://form.typeform.com https://docs.google.com https://maps.google.com https://www.figma.com https://embed.music.apple.com https://savvycal.com https://codepen.io https://www.tiktok.com https://platform.twitter.com https://www.reddit.com https://codesandbox.io https://stackblitz.com",
+      // Public API endpoints for Zero-Connector (GitHub, npm, PyPI, Bluesky, Dev.to)
+      "connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com https://api.github.com https://registry.npmjs.org https://pypi.org https://public.api.bsky.app https://dev.to",
       "frame-ancestors 'none'",
     ].join("; ");
 

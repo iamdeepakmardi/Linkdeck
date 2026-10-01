@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { WidgetInstance } from "@/modules/widgets/types";
@@ -9,12 +9,15 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Eye,
+  EyeOff,
   GripVertical,
   Trash2,
 } from "lucide-react";
 
 interface SortableWidgetItemProps {
   widget: WidgetInstance;
+  currentTheme?: string;
   isSelected: boolean;
   onSelect: () => void;
   onToggle?: () => void;
@@ -24,10 +27,12 @@ interface SortableWidgetItemProps {
   onMoveDown: () => void;
   isFirst: boolean;
   isLast: boolean;
+  children?: React.ReactNode;
 }
 
 export function SortableWidgetItem({
   widget,
+  currentTheme,
   isSelected,
   onSelect,
   onToggle,
@@ -37,7 +42,10 @@ export function SortableWidgetItem({
   onMoveDown,
   isFirst,
   isLast,
+  children,
 }: SortableWidgetItemProps) {
+  const [isHovered, setIsHovered] = useState(false);
+
   const {
     attributes,
     listeners,
@@ -47,95 +55,133 @@ export function SortableWidgetItem({
     isDragging,
   } = useSortable({ id: widget.id });
 
-  const style = {
+  const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.4 : widget.enabled ? 1 : 0.55,
+    opacity: isDragging ? 0.35 : widget.enabled ? 1 : 0.45,
   };
 
   const def = getWidgetDefinition(widget.type);
   const Icon = def?.icon || GripVertical;
+
+  // Theme-aware selection rings
+  const isNeoTheme = currentTheme === "bold";
+  const isTerminal = currentTheme === "terminal";
+  const isCyberpunk = currentTheme === "cyberpunk";
+  const isGlass = currentTheme === "glassmorphism";
+
+  let selectionClass = "";
+  if (isSelected) {
+    if (isNeoTheme) {
+      selectionClass = "ring-2 ring-black shadow-[3px_3px_0px_#000]";
+    } else if (isTerminal) {
+      selectionClass = "ring-2 ring-[#00FF41] shadow-[0_0_12px_rgba(0,255,65,0.4)]";
+    } else if (isCyberpunk) {
+      selectionClass = "ring-2 ring-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.45)]";
+    } else if (isGlass) {
+      selectionClass = "ring-2 ring-white/70 shadow-[0_8px_32px_rgba(255,255,255,0.2)]";
+    } else {
+      selectionClass = "ring-2 ring-[var(--accent,#111)] ring-offset-2 ring-offset-[var(--bg,#fff)]";
+    }
+  }
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       onClick={onSelect}
-      className={`group relative border-2 border-black p-3.5 transition-all duration-140 ease-out cursor-pointer ${
-        isSelected
-          ? "bg-[#FFE600]/20 shadow-[5px_5px_0px_#000]"
-          : "bg-white shadow-[3px_3px_0px_#000] hover:shadow-[4px_4px_0px_#000]"
-      }`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={`group relative transition-all duration-140 ease-out cursor-pointer rounded-[var(--radius,12px)] ${selectionClass}`}
     >
-      {/* Grip handle in the top-left of the selected widget */}
-      {isSelected && (
-        <div
-          {...attributes}
-          {...listeners}
-          className="absolute -top-3 -left-3 h-6 w-6 border-2 border-black bg-[#FFE600] flex items-center justify-center text-black cursor-grab active:cursor-grabbing touch-none z-10 shadow-[1px_1px_0px_#000]"
-          title="Drag to reorder"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <GripVertical className="h-3.5 w-3.5 stroke-[2.5]" />
-        </div>
-      )}
-
-      <div className="flex items-center justify-between gap-3">
-        {/* Drag Handle & Info */}
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Sleek Floating Reorder & Action Header */}
+      <div
+        className={`flex items-center justify-between px-2.5 py-1 mb-1.5 rounded-lg text-xs transition-all duration-140 ${
+          isSelected || isHovered
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto"
+        } ${
+          isNeoTheme
+            ? "bg-[#FFE600] text-black border-2 border-black font-mono font-black shadow-[2px_2px_0px_#000]"
+            : isTerminal
+            ? "bg-[#0A0E0A]/95 text-[#00FF41] border border-[#00FF41]/40 font-mono shadow-xs"
+            : isCyberpunk
+            ? "bg-[#0A0A0F]/95 text-[#00F0FF] border border-[#00F0FF]/40 font-mono shadow-xs"
+            : isGlass
+            ? "bg-black/50 backdrop-blur-md text-white border border-white/20 shadow-xs"
+            : "bg-background/90 backdrop-blur-md text-foreground border border-border shadow-xs"
+        }`}
+      >
+        {/* Left: Drag Handle & Widget Name */}
+        <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             {...attributes}
             {...listeners}
             onClick={(e) => e.stopPropagation()}
+            title="Drag to reorder"
             aria-label="Drag to reorder"
-            className="cursor-grab active:cursor-grabbing p-1 text-black hover:text-neutral-600 touch-none"
+            className="cursor-grab active:cursor-grabbing p-1 hover:opacity-75 touch-none shrink-0"
           >
-            <GripVertical className="h-4 w-4 stroke-[2.5]" />
+            <GripVertical className="h-3.5 w-3.5 stroke-[2]" />
           </button>
 
-          <div className="h-8 w-8 border-2 border-black bg-[#FAF8F5] flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
-            <Icon className="h-4 w-4 text-black stroke-[2.5]" />
-          </div>
+          <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
 
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs font-black uppercase text-black truncate">
-              {def?.name || widget.type}
+          <span className="font-semibold text-[11px] truncate uppercase tracking-wider">
+            {def?.name || widget.type}
+          </span>
+
+          {!widget.enabled && (
+            <span className="text-[9px] font-mono px-1 rounded bg-black/20 opacity-75">
+              Hidden
             </span>
-            <span className="text-[10px] font-mono font-bold text-neutral-500 uppercase tracking-wider truncate">
-              {widget.enabled ? "Visible" : "Hidden"}
-            </span>
-          </div>
+          )}
         </div>
 
-        {/* Action Controls */}
+        {/* Right: Quick Action Controls */}
         <div
-          className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity"
+          className="flex items-center gap-0.5 shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Keyboard Reordering */}
-          <div className="flex items-center gap-0.5 border-r-2 border-black pr-1 mr-1">
+          {/* Keyboard Reordering Up/Down */}
+          <button
+            type="button"
+            disabled={isFirst}
+            onClick={onMoveUp}
+            title="Move up"
+            aria-label="Move widget up"
+            className="p-1 hover:bg-current/10 rounded disabled:opacity-20 transition-colors"
+          >
+            <ChevronUp className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={isLast}
+            onClick={onMoveDown}
+            title="Move down"
+            aria-label="Move widget down"
+            className="p-1 hover:bg-current/10 rounded disabled:opacity-20 transition-colors"
+          >
+            <ChevronDown className="h-3.5 w-3.5" />
+          </button>
+
+          {/* Visibility Toggle */}
+          {onToggle && (
             <button
               type="button"
-              disabled={isFirst}
-              onClick={onMoveUp}
-              title="Move up"
-              aria-label="Move widget up"
-              className="p-1 text-black hover:bg-neutral-200 disabled:opacity-30 transition border border-transparent hover:border-black"
+              onClick={onToggle}
+              title={widget.enabled ? "Hide widget" : "Show widget"}
+              aria-label="Toggle widget visibility"
+              className="p-1 hover:bg-current/10 rounded transition-colors"
             >
-              <ChevronUp className="h-3.5 w-3.5 stroke-[2.5]" />
+              {widget.enabled ? (
+                <Eye className="h-3.5 w-3.5" />
+              ) : (
+                <EyeOff className="h-3.5 w-3.5 text-amber-500" />
+              )}
             </button>
-            <button
-              type="button"
-              disabled={isLast}
-              onClick={onMoveDown}
-              title="Move down"
-              aria-label="Move widget down"
-              className="p-1 text-black hover:bg-neutral-200 disabled:opacity-30 transition border border-transparent hover:border-black"
-            >
-              <ChevronDown className="h-3.5 w-3.5 stroke-[2.5]" />
-            </button>
-          </div>
+          )}
 
           {/* Duplicate */}
           <button
@@ -143,9 +189,9 @@ export function SortableWidgetItem({
             onClick={onDuplicate}
             title="Duplicate widget"
             aria-label="Duplicate widget"
-            className="p-1.5 text-black hover:bg-[#FAF8F5] transition border border-black shadow-[1px_1px_0px_#000]"
+            className="p-1 hover:bg-current/10 rounded transition-colors"
           >
-            <Copy className="h-3.5 w-3.5 stroke-[2.5]" />
+            <Copy className="h-3.5 w-3.5" />
           </button>
 
           {/* Delete */}
@@ -154,11 +200,16 @@ export function SortableWidgetItem({
             onClick={onDelete}
             title="Delete widget"
             aria-label="Delete widget"
-            className="p-1.5 text-black hover:bg-[#FF6B8B] hover:text-white transition border border-black shadow-[1px_1px_0px_#000]"
+            className="p-1 hover:bg-red-500 hover:text-white rounded transition-colors"
           >
-            <Trash2 className="h-3.5 w-3.5 stroke-[2.5]" />
+            <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
+      </div>
+
+      {/* THE ACTUAL LIVE WIDGET */}
+      <div className="w-full relative">
+        {children}
       </div>
     </div>
   );

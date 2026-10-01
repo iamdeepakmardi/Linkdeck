@@ -116,7 +116,7 @@ export function ContactFormRenderer({
   );
 
   return (
-    <div className="w-full rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-6">
+    <div className="w-full rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-5 shadow-xs">
       <div className="mb-5 text-left">
         <h3 className="text-base font-semibold text-theme-text">
           {sanitizePlainText(content.title)}
@@ -129,7 +129,7 @@ export function ContactFormRenderer({
       </div>
 
       {state?.success ? (
-        <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-4 text-center space-y-2">
+        <div className="rounded-[var(--radius,12px)] border border-emerald-500/20 bg-emerald-500/10 p-5 text-center space-y-2">
           <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-600 dark:text-emerald-400" />
           <p className="text-xs font-medium text-theme-text">
             {sanitizePlainText(content.successMessage) || "Thank you! Your note has been received."}
@@ -140,7 +140,7 @@ export function ContactFormRenderer({
           {state?.error && (
             <div
               role="alert"
-              className="rounded border border-red-500/20 bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-400"
+              className="rounded-[calc(var(--radius,12px)-4px)] border border-red-500/20 bg-red-500/10 p-2.5 text-xs text-red-600 dark:text-red-400"
             >
               {state.error}
             </div>
@@ -160,7 +160,7 @@ export function ContactFormRenderer({
               name="name"
               required
               placeholder="Alex"
-              className="w-full rounded-lg border border-theme-border bg-theme-bg px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none transition"
+              className="w-full rounded-[calc(var(--radius,12px)-4px)] border border-theme-border bg-theme-bg-subtle px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none transition"
             />
           </div>
 
@@ -173,7 +173,7 @@ export function ContactFormRenderer({
               name="email"
               required
               placeholder="alex@domain.com"
-              className="w-full rounded-lg border border-theme-border bg-theme-bg px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none transition"
+              className="w-full rounded-[calc(var(--radius,12px)-4px)] border border-theme-border bg-theme-bg-subtle px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none transition"
             />
           </div>
 
@@ -186,14 +186,14 @@ export function ContactFormRenderer({
               required
               rows={3}
               placeholder="Hi there, I wanted to reach out regarding..."
-              className="w-full rounded-lg border border-theme-border bg-theme-bg px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none resize-none transition"
+              className="w-full rounded-[calc(var(--radius,12px)-4px)] border border-theme-border bg-theme-bg-subtle px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none resize-none transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={isPending}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-theme-text px-4 py-2 text-xs font-semibold text-theme-bg hover:opacity-90 disabled:opacity-50 transition"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-[calc(var(--radius,12px)-4px)] bg-theme-text px-4 py-2.5 text-xs font-semibold text-theme-bg hover:opacity-90 disabled:opacity-50 transition-all duration-140 cursor-pointer shadow-xs"
           >
             {isPending ? (
               <>

@@ -14,7 +14,7 @@ export const profileHeaderContentSchema = z.object({
 
 export const profileHeaderSettingsSchema = z.object({
   align: z.enum(["center", "left"]).default("center"),
-  avatarSize: z.enum(["medium", "large"]).default("medium"),
+  avatarSize: z.enum(["small", "medium", "large"]).default("medium"),
 });
 
 export type ProfileHeaderContent = z.infer<typeof profileHeaderContentSchema>;
@@ -73,8 +73,8 @@ function ProfileHeaderEditor({
         />
       </div>
 
-      <div className="flex gap-4 pt-2 border-t border-border">
-        <div className="flex-1">
+      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+        <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
             Alignment
           </label>
@@ -85,6 +85,21 @@ function ProfileHeaderEditor({
           >
             <option value="center">Center</option>
             <option value="left">Left</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+            Avatar Size
+          </label>
+          <select
+            value={settings.avatarSize}
+            onChange={(e) => onChangeSettings({ avatarSize: e.target.value as "small" | "medium" | "large" })}
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
+          >
+            <option value="small">Small (64px)</option>
+            <option value="medium">Medium (96px)</option>
+            <option value="large">Large (120px)</option>
           </select>
         </div>
       </div>
@@ -98,6 +113,21 @@ function ProfileHeaderRenderer({
 }: WidgetRendererProps<ProfileHeaderContent, ProfileHeaderSettings>) {
   const isLeft = settings.align === "left";
   const avatarUrl = sanitizeUrl(content.avatarUrl);
+  const displayName = sanitizePlainText(content.name) || "Your Name";
+
+  const sizeClasses = {
+    small: "h-16 w-16 text-lg",
+    medium: "h-24 w-24 text-2xl",
+    large: "h-28 w-28 sm:h-32 sm:w-32 text-3xl",
+  }[settings.avatarSize || "medium"];
+
+  const initials = displayName
+    .split(" ")
+    .map((w) => w[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
     <div
@@ -106,29 +136,36 @@ function ProfileHeaderRenderer({
       }`}
     >
       {content.badgeText && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-theme-bg-subtle px-3 py-1 text-xs font-medium text-theme-text-muted mb-4">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-theme-border bg-theme-bg-subtle px-3 py-1 text-xs font-medium text-theme-text-muted mb-4 transition-all">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
           {sanitizePlainText(content.badgeText)}
         </span>
       )}
 
+      {/* Avatar Image or Styled Monogram Initials */}
       {avatarUrl && avatarUrl !== "#" ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={avatarUrl}
-          alt={content.name || "Avatar"}
-          width={96}
-          height={96}
-          className="h-24 w-24 rounded-full object-cover mb-4 border border-theme-border"
+          alt={displayName}
+          width={128}
+          height={128}
+          className={`${sizeClasses} rounded-full object-cover mb-4 border border-theme-border shadow-xs`}
         />
-      ) : null}
+      ) : (
+        <div
+          className={`${sizeClasses} rounded-full border border-theme-border bg-theme-bg-subtle text-theme-text flex items-center justify-center font-display font-medium mb-4 shadow-xs`}
+        >
+          {initials || "AR"}
+        </div>
+      )}
 
-      <h2 className="text-[32px] leading-[40px] tracking-[-0.02em] font-normal font-display text-theme-text">
-        {sanitizePlainText(content.name) || "Your Name"}
-      </h2>
+      <h1 className="text-[32px] sm:text-[38px] leading-[1.1] tracking-[-0.02em] font-normal font-display text-theme-text pb-0.5">
+        {displayName}
+      </h1>
 
       {content.bio && (
-        <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-theme-text-muted max-w-lg">
+        <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-theme-text-muted max-w-lg">
           {sanitizePlainText(content.bio)}
         </p>
       )}

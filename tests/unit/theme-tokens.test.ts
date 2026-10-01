@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { THEMES, getThemeTokens, resolveTheme } from "@/modules/themes/tokens";
+import {
+  THEMES,
+  SHIPPED_THEMES,
+  getThemeTokens,
+  resolveTheme,
+  getThemeAtmosphereClasses,
+} from "@/modules/themes/tokens";
 
 describe("Theme System & Clean Theme Verification", () => {
   it("provides Clean as the default first-class theme", () => {
@@ -23,7 +29,7 @@ describe("Theme System & Clean Theme Verification", () => {
     expect(tokens.fontSans).toContain("Inter");
   });
 
-  it("ships all 8 planned themes with complete token sets", () => {
+  it("ships all 15 planned themes with complete token sets and atmosphere classes", () => {
     const expectedThemes = [
       "clean",
       "minimal",
@@ -33,16 +39,29 @@ describe("Theme System & Clean Theme Verification", () => {
       "terminal",
       "warm",
       "mono",
+      "glassmorphism",
+      "neumorphism",
+      "claymorphism",
+      "swiss",
+      "cyberpunk",
+      "paper",
+      "kinetic",
     ];
+
+    expect(Object.keys(SHIPPED_THEMES).length).toBe(15);
 
     for (const themeId of expectedThemes) {
       const theme = THEMES[themeId];
-      expect(theme, `Theme ${themeId} should exist`).toBeDefined();
+      expect(theme, `Theme ${themeId} should exist in THEMES`).toBeDefined();
       expect(theme.tokens.bg).toBeDefined();
       expect(theme.tokens.text).toBeDefined();
       expect(theme.tokens.border).toBeDefined();
       expect(theme.tokens.radius).toBeDefined();
       expect(theme.tokens.maxWidth).toBeDefined();
+
+      const atmosphere = getThemeAtmosphereClasses(themeId);
+      expect(atmosphere).toBeDefined();
+      expect(typeof atmosphere).toBe("string");
     }
   });
 

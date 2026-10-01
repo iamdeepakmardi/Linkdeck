@@ -76,7 +76,7 @@ function TextEditor({
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
           >
             <option value="plain">Clean Text</option>
-            <option value="callout">Subtle Callout Card</option>
+            <option value="callout">Callout Card</option>
           </select>
         </div>
       </div>
@@ -95,17 +95,17 @@ function TextRenderer({
     <div
       className={`w-full ${
         isCallout
-          ? "rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle/60 p-5"
+          ? "rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle/80 p-5 shadow-xs"
           : "py-2"
       } ${isCenter ? "text-center" : "text-left"}`}
     >
       {content.heading && (
-        <h3 className="text-xl font-normal font-display tracking-tight text-theme-text mb-2">
+        <h3 className="text-xl sm:text-2xl font-normal font-display tracking-tight text-theme-text mb-2 pb-0.5">
           {sanitizePlainText(content.heading)}
         </h3>
       )}
 
-      <p className="text-base leading-[1.6] text-theme-text-muted whitespace-pre-line">
+      <p className="text-sm sm:text-[15px] leading-[1.65] text-theme-text-muted whitespace-pre-line">
         {sanitizePlainText(content.body)}
       </p>
     </div>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import type { WidgetInstance } from "@/modules/widgets/types";
 import { getWidgetDefinition } from "@/modules/widgets/registry";
-import { Check, ChevronDown, Loader2, Sliders, XCircle } from "lucide-react";
+import { Check, ChevronDown, Eye, EyeOff, Loader2, Sliders, XCircle, Sparkles } from "lucide-react";
 
 interface SettingsPanelProps {
   widget: WidgetInstance | null;
@@ -22,18 +22,20 @@ export function SettingsPanel({
   onToggleVisibility,
 }: SettingsPanelProps) {
   const [contentOpen, setContentOpen] = useState(true);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const [visibilityOpen, setVisibilityOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(true);
+  const [visibilityOpen, setVisibilityOpen] = useState(true);
 
   if (!widget) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-background border-l border-border">
-        <div className="h-10 w-10 rounded-full bg-theme-bg-subtle border border-border flex items-center justify-center text-theme-text-muted mb-3">
-          <Sliders className="h-4 w-4" />
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-background text-foreground">
+        <div className="h-12 w-12 rounded-2xl bg-muted/50 border border-border flex items-center justify-center text-foreground mb-3">
+          <Sliders className="h-5 w-5 stroke-[1.75]" />
         </div>
-        <h4 className="text-xs font-mono uppercase tracking-wider text-foreground">No Widget Selected</h4>
-        <p className="text-[11px] text-theme-text-muted mt-1.5 max-w-[200px] leading-relaxed">
-          Select a widget on the canvas to configure its content, styling, and visibility.
+        <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+          No Widget Selected
+        </h4>
+        <p className="text-xs text-theme-text-muted mt-1.5 max-w-[220px] leading-relaxed">
+          Click any block on the canvas to configure its content, layout settings, and visibility.
         </p>
       </div>
     );
@@ -42,7 +44,7 @@ export function SettingsPanel({
   const def = getWidgetDefinition(widget.type);
   if (!def) {
     return (
-      <div className="p-6 text-xs text-theme-text-muted bg-background border-l border-border">
+      <div className="p-6 text-xs font-mono text-theme-text-muted bg-background">
         Unknown widget definition ({widget.type})
       </div>
     );
@@ -51,61 +53,66 @@ export function SettingsPanel({
   const EditorComponent = def.Editor;
 
   return (
-    <div className="flex h-full flex-col bg-background border-l border-border">
-      {/* Header with Widget Name & Right-Aligned Saved Pill */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="h-6 w-6 rounded bg-theme-bg-subtle border border-border flex items-center justify-center shrink-0">
-            <def.icon className="h-3.5 w-3.5 text-foreground" />
+    <div className="flex h-full flex-col bg-background text-foreground">
+      {/* Header with Widget Name & Save Status Pill */}
+      <div className="flex items-center justify-between p-4 border-b border-border bg-muted/10">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="h-8 w-8 rounded-xl bg-muted/60 border border-border flex items-center justify-center shrink-0">
+            <def.icon className="h-4 w-4 text-foreground stroke-[2]" />
           </div>
-          <span className="text-xs font-medium text-foreground truncate">
-            {def.name}
-          </span>
+          <div className="flex flex-col min-w-0">
+            <span className="text-xs font-bold text-foreground truncate tracking-tight">
+              {def.name}
+            </span>
+            <span className="text-[10px] font-mono text-theme-text-muted uppercase">
+              {def.category}
+            </span>
+          </div>
         </div>
 
-        {/* Right-Aligned "Saved" Pill */}
+        {/* Right-Aligned Save Status Pill */}
         <div className="flex items-center shrink-0">
           {saveStatus === "saving" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-theme-bg-subtle border border-border text-theme-text-muted">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <Loader2 className="h-3 w-3 animate-spin" />
-              Saving…
+              Saving
             </span>
           )}
           {saveStatus === "saved" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <Check className="h-3 w-3" />
               Saved
             </span>
           )}
           {saveStatus === "error" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-red-500/10 border border-red-500/20 text-red-500">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
               <XCircle className="h-3 w-3" />
-              Retry error
+              Error
             </span>
           )}
         </div>
       </div>
 
-      {/* Collapsible Sections Accordion */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* Collapsible Sections Accordion in Clean Cards */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {/* Section 1: Content (Open by default) */}
-        <div className="border border-border rounded-xl overflow-hidden bg-background">
+        <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
           <button
             type="button"
             onClick={() => setContentOpen(!contentOpen)}
-            className="w-full flex items-center justify-between p-3.5 text-left bg-theme-bg-subtle/40 hover:bg-theme-bg-subtle/80 transition-colors duration-140 ease-out"
+            className="w-full flex items-center justify-between p-3.5 text-left bg-muted/20 border-b border-border/60 hover:bg-muted/40 transition-colors duration-140 cursor-pointer"
           >
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-              Content
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+              Content Settings
             </span>
             <ChevronDown
-              className={`h-3.5 w-3.5 text-theme-text-muted transition-transform duration-140 ease-out ${
+              className={`h-4 w-4 text-theme-text-muted transition-transform duration-140 ${
                 contentOpen ? "rotate-0" : "-rotate-90"
               }`}
             />
           </button>
           {contentOpen && (
-            <div className="p-3.5 border-t border-border space-y-4">
+            <div className="p-4 space-y-4 text-xs">
               <EditorComponent
                 content={widget.content}
                 settings={widget.settings}
@@ -120,80 +127,82 @@ export function SettingsPanel({
           )}
         </div>
 
-        {/* Section 2: Appearance (Collapsed by default) */}
-        <div className="border border-border rounded-xl overflow-hidden bg-background">
+        {/* Section 2: Style & Appearance */}
+        <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
           <button
             type="button"
             onClick={() => setAppearanceOpen(!appearanceOpen)}
-            className="w-full flex items-center justify-between p-3.5 text-left bg-theme-bg-subtle/40 hover:bg-theme-bg-subtle/80 transition-colors duration-140 ease-out"
+            className="w-full flex items-center justify-between p-3.5 text-left bg-muted/20 border-b border-border/60 hover:bg-muted/40 transition-colors duration-140 cursor-pointer"
           >
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-              Appearance
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+              Style &amp; Inheritance
             </span>
             <ChevronDown
-              className={`h-3.5 w-3.5 text-theme-text-muted transition-transform duration-140 ease-out ${
+              className={`h-4 w-4 text-theme-text-muted transition-transform duration-140 ${
                 appearanceOpen ? "rotate-0" : "-rotate-90"
               }`}
             />
           </button>
           {appearanceOpen && (
-            <div className="p-3.5 border-t border-border space-y-3">
+            <div className="p-4 space-y-3 bg-background">
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-theme-text-muted mb-2">
+                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-theme-text-muted mb-1.5">
                   Category
                 </label>
-                <div className="text-xs font-mono text-foreground px-3 py-2 rounded-lg border border-border bg-theme-bg-subtle/30 capitalize">
+                <div className="text-xs font-mono font-medium text-foreground px-3 py-2 rounded-xl border border-border bg-muted/30 capitalize">
                   {def.category}
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-theme-text-muted mb-2">
-                  Tokens Inherited
+                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-theme-text-muted mb-1.5">
+                  Theme Adaptivity
                 </label>
-                <p className="text-[11px] text-theme-text-muted leading-relaxed">
-                  Automatically inherits theme display serif, sans typography, and rounded radius tokens.
+                <p className="text-xs text-theme-text-muted leading-relaxed bg-muted/30 p-3 rounded-xl border border-border">
+                  This widget automatically adapts its typography, corner radius, borders, and colors to your active page theme.
                 </p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Section 3: Visibility (Collapsed by default, per spec) */}
-        <div className="border border-border rounded-xl overflow-hidden bg-background">
+        {/* Section 3: Visibility & Actions */}
+        <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
           <button
             type="button"
             onClick={() => setVisibilityOpen(!visibilityOpen)}
-            className="w-full flex items-center justify-between p-3.5 text-left bg-theme-bg-subtle/40 hover:bg-theme-bg-subtle/80 transition-colors duration-140 ease-out"
+            className="w-full flex items-center justify-between p-3.5 text-left bg-muted/20 border-b border-border/60 hover:bg-muted/40 transition-colors duration-140 cursor-pointer"
           >
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-              Visibility
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+              Visibility &amp; State
             </span>
             <ChevronDown
-              className={`h-3.5 w-3.5 text-theme-text-muted transition-transform duration-140 ease-out ${
+              className={`h-4 w-4 text-theme-text-muted transition-transform duration-140 ${
                 visibilityOpen ? "rotate-0" : "-rotate-90"
               }`}
             />
           </button>
           {visibilityOpen && (
-            <div className="p-3.5 border-t border-border space-y-3">
+            <div className="p-4 space-y-3 bg-background">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-medium text-foreground">Visible on page</div>
+                  <div className="text-xs font-semibold text-foreground">
+                    Visible on live page
+                  </div>
                   <div className="text-[11px] text-theme-text-muted mt-0.5">
-                    {widget.enabled ? "Visible on your public page." : "Hidden from public visitors."}
+                    {widget.enabled ? "Visible to public visitors." : "Hidden from your published page."}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onToggleVisibility?.(!widget.enabled)}
-                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-140 ease-out focus:outline-none ${
-                    widget.enabled ? "bg-foreground" : "bg-border"
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-border transition-colors duration-140 ease-out focus:outline-none ${
+                    widget.enabled ? "bg-emerald-500" : "bg-muted"
                   }`}
                   aria-label="Toggle widget visibility"
                 >
                   <span
-                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-background transition duration-140 ease-out ${
-                      widget.enabled ? "translate-x-4" : "translate-x-0"
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-140 ease-out ${
+                      widget.enabled ? "translate-x-5" : "translate-x-0.5"
                     }`}
                   />
                 </button>

@@ -229,6 +229,91 @@ body {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12), inset 0 -4px 8px rgba(0, 0, 0, 0.08), inset 0 4px 6px rgba(255, 255, 255, 0.7);
 }
 
+.frosted-glass {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+}
+
+.aurora-bg {
+  background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.85), transparent 45%),
+              radial-gradient(circle at 80% 30%, rgba(217, 70, 239, 0.8), transparent 50%),
+              radial-gradient(circle at 50% 80%, rgba(14, 165, 233, 0.85), transparent 55%),
+              #0f172a;
+}
+
+.cyber-glow {
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.35), inset 0 0 10px rgba(0, 240, 255, 0.1);
+}
+
+.terminal-phosphor {
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+}
+
+/* Theme atmosphere containers */
+[data-theme="glassmorphism"] {
+  background: radial-gradient(circle at 10% 20%, #4338ca 0%, transparent 40%),
+              radial-gradient(circle at 90% 25%, #701a75 0%, transparent 45%),
+              radial-gradient(circle at 50% 90%, #0369a1 0%, transparent 50%),
+              #090d16 !important;
+  color: #ffffff;
+}
+
+[data-theme="terminal"] {
+  background-color: #0a0e0a !important;
+  color: #00ff41 !important;
+  font-family: var(--font-mono), monospace !important;
+}
+
+[data-theme="cyberpunk"] {
+  background-color: #0a0a0f !important;
+  color: #00f0ff !important;
+  font-family: var(--font-mono), monospace !important;
+}
+
+[data-theme="paper"] {
+  background-color: #fefaf0 !important;
+  color: #1c1917 !important;
+}
+
+[data-theme="editorial"] {
+  background-color: #faf7f2 !important;
+  color: #22201d !important;
+}
+
+[data-theme="claymorphism"] {
+  background-color: #e8f8f5 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="neumorphism"] {
+  background-color: #e2e8f0 !important;
+  color: #111827 !important;
+}
+
+[data-theme="swiss"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+[data-theme="bold"] {
+  background-color: #fffdf8 !important;
+  color: #000000 !important;
+}
+
+[data-theme="warm"] {
+  background-color: #fdfbf7 !important;
+  color: #2c2420 !important;
+}
+
+[data-theme="mono"] {
+  background-color: #18181b !important;
+  color: #fafafa !important;
+  font-family: var(--font-mono), monospace !important;
+}
+
 @keyframes kinetic-glow {
   0%, 100% {
     box-shadow: 0 0 15px rgba(255, 230, 0, 0.35), 0 0 30px rgba(125, 211, 252, 0.2);

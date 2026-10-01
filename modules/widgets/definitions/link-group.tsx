@@ -32,7 +32,7 @@ function LinkGroupEditor({
   const addLink = () => {
     const newLink = {
       id: Math.random().toString(36).slice(2, 9),
-      title: "New Link",
+      title: "New Resource",
       url: "https://",
       subtitle: "",
     };
@@ -56,7 +56,7 @@ function LinkGroupEditor({
     <div className="space-y-4">
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
-          Group Header Title
+          Group Header Title (optional)
         </label>
         <input
           type="text"
@@ -93,13 +93,13 @@ function LinkGroupEditor({
                 value={link.title}
                 onChange={(e) => updateLink(idx, { title: e.target.value })}
                 placeholder="Link Title"
-                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none font-medium"
               />
               {content.links.length > 1 && (
                 <button
                   type="button"
                   onClick={() => removeLink(idx)}
-                  className="text-theme-text-muted hover:text-red-500 p-1 transition"
+                  className="text-theme-text-muted hover:text-red-500 p-1"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -107,10 +107,10 @@ function LinkGroupEditor({
             </div>
 
             <input
-              type="url"
+              type="text"
               value={link.url}
               onChange={(e) => updateLink(idx, { url: e.target.value })}
-              placeholder="https://example.com"
+              placeholder="https://..."
               className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
             />
 
@@ -119,7 +119,7 @@ function LinkGroupEditor({
               value={link.subtitle || ""}
               onChange={(e) => updateLink(idx, { subtitle: e.target.value })}
               placeholder="Subtitle (optional)"
-              className="w-full rounded border border-border bg-background px-2.5 py-1 text-[11px] text-theme-text-muted focus:outline-none"
+              className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
             />
           </div>
         ))}
@@ -152,7 +152,7 @@ function LinkGroupRenderer({
   return (
     <div className="w-full space-y-3">
       {content.groupTitle && (
-        <h3 className="text-[13px] font-semibold uppercase tracking-wider text-theme-text-muted px-1">
+        <h3 className="text-xs font-mono uppercase tracking-wider text-theme-text-muted px-1">
           {sanitizePlainText(content.groupTitle)}
         </h3>
       )}
@@ -161,19 +161,19 @@ function LinkGroupRenderer({
         {content.links.map((link) => {
           const safeHref = sanitizeUrl(link.url);
           const item = (
-            <div className="group rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-3.5 hover:border-theme-text transition-colors">
-              <div className="flex items-center justify-between gap-2">
+            <div className="group rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-3.5 hover:border-theme-text/60 transition-all duration-140 ease-out shadow-xs">
+              <div className="flex items-center justify-between gap-2.5">
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[14px] font-medium text-theme-text truncate">
+                  <span className="text-[14px] font-medium text-theme-text truncate group-hover:text-theme-text">
                     {sanitizePlainText(link.title)}
                   </span>
                   {link.subtitle && (
-                    <span className="text-xs text-theme-text-muted truncate mt-0.5">
+                    <span className="text-xs text-theme-text-muted truncate mt-0.5 leading-relaxed">
                       {sanitizePlainText(link.subtitle)}
                     </span>
                   )}
                 </div>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-theme-text-muted group-hover:translate-x-0.5 group-hover:text-theme-text transition-transform" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-theme-text-muted group-hover:translate-x-0.5 group-hover:text-theme-text transition-all duration-140" />
               </div>
             </div>
           );
@@ -202,7 +202,7 @@ function LinkGroupRenderer({
 export const linkGroupWidget: WidgetDefinition<LinkGroupContent, LinkGroupSettings> = {
   type: "linkGroup",
   name: "Link Group",
-  description: "Organize multiple links together under an optional section title.",
+  description: "Group related links together with optional group header and grid layout.",
   category: "links",
   icon: FolderTree,
   schemaVersion: 1,
@@ -212,16 +212,16 @@ export const linkGroupWidget: WidgetDefinition<LinkGroupContent, LinkGroupSettin
     groupTitle: "Selected Projects",
     links: [
       {
-        id: "l1",
-        title: "Hyperflow Engine",
-        url: "https://github.com",
-        subtitle: "High-throughput stream processing framework",
+        id: "lg1",
+        title: "Design System Architecture",
+        url: "https://example.com/design-system",
+        subtitle: "Multi-brand token workflow for modern web apps",
       },
       {
-        id: "l2",
-        title: "Zenith UI Kit",
-        url: "https://zenith.design",
-        subtitle: "Minimal design system for developers",
+        id: "lg2",
+        title: "Cloudflare Edge Framework",
+        url: "https://example.com/edge-framework",
+        subtitle: "Serverless distributed workers with KV and R2",
       },
     ],
   },

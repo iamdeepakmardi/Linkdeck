@@ -106,7 +106,7 @@ function ImageRenderer({
   return (
     <figure className="w-full space-y-1.5">
       <div
-        className={`w-full overflow-hidden rounded-[var(--radius,12px)] bg-theme-bg-subtle ${aspectClass}`}
+        className={`w-full overflow-hidden rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle shadow-xs ${aspectClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

@@ -1,6 +1,6 @@
 import React from "react";
 import { z } from "zod";
-import { MessageSquareQuote, Plus, Trash2 } from "lucide-react";
+import { MessageSquareQuote, Plus, Trash2, Quote } from "lucide-react";
 import type { WidgetDefinition, WidgetEditorProps, WidgetRendererProps } from "../types";
 import { sanitizePlainText, sanitizeUrl } from "../security";
 
@@ -19,6 +19,7 @@ export const testimonialsContentSchema = z.object({
 
 export const testimonialsSettingsSchema = z.object({
   showAvatars: z.boolean().default(true),
+  style: z.enum(["cards", "editorial"]).default("cards"),
 });
 
 export type TestimonialsContent = z.infer<typeof testimonialsContentSchema>;
@@ -33,9 +34,9 @@ function TestimonialsEditor({
   const addItem = () => {
     const newItem = {
       id: Math.random().toString(36).slice(2, 9),
-      quote: "Working with Alex was exceptionally smooth...",
-      author: "Jane Doe",
-      role: "VP of Product, Acumen",
+      quote: "Working with Alex was exceptionally smooth. Thoughtful architecture and unmatched visual execution.",
+      author: "Sarah Chen",
+      role: "Head of Design, Linear Systems",
       avatarUrl: "",
     };
     onChangeContent({ items: [...content.items, newItem] });
@@ -58,13 +59,13 @@ function TestimonialsEditor({
     <div className="space-y-4">
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
-          Section Header
+          Section Header (optional)
         </label>
         <input
           type="text"
           value={content.heading || ""}
           onChange={(e) => onChangeContent({ heading: e.target.value })}
-          placeholder="What collaborators say"
+          placeholder="Collaborator Endorsements"
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
         />
       </div>
@@ -72,7 +73,7 @@ function TestimonialsEditor({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-theme-text-muted">
-            Testimonials ({content.items.length})
+            Quotes ({content.items.length})
           </span>
           <button
             type="button"
@@ -118,30 +119,48 @@ function TestimonialsEditor({
                 value={item.author}
                 onChange={(e) => updateItem(idx, { author: e.target.value })}
                 placeholder="Author Name"
-                className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
               />
               <input
                 type="text"
                 value={item.role || ""}
                 onChange={(e) => updateItem(idx, { role: e.target.value })}
-                placeholder="Role / Organization"
-                className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
+                placeholder="Role / Org"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
               />
             </div>
           </div>
         ))}
       </div>
 
-      <div className="pt-2 border-t border-border">
-        <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
-          <input
-            type="checkbox"
-            checked={settings.showAvatars}
-            onChange={(e) => onChangeSettings({ showAvatars: e.target.checked })}
-            className="rounded border-border text-foreground"
-          />
-          <span>Show author avatar / initials badge</span>
-        </label>
+      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+            Display Style
+          </label>
+          <select
+            value={settings.style || "cards"}
+            onChange={(e) =>
+              onChangeSettings({ style: e.target.value as "cards" | "editorial" })
+            }
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
+          >
+            <option value="cards">Bordered Cards</option>
+            <option value="editorial">Editorial Dividers</option>
+          </select>
+        </div>
+
+        <div className="flex items-center pt-5">
+          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
+            <input
+              type="checkbox"
+              checked={settings.showAvatars}
+              onChange={(e) => onChangeSettings({ showAvatars: e.target.checked })}
+              className="rounded border-border text-foreground"
+            />
+            <span>Show author avatar</span>
+          </label>
+        </div>
       </div>
     </div>
   );
@@ -151,30 +170,46 @@ function TestimonialsRenderer({
   content,
   settings,
 }: WidgetRendererProps<TestimonialsContent, TestimonialsSettings>) {
+  const isEditorial = settings.style === "editorial";
+
   return (
     <div className="w-full space-y-4">
       {content.heading && (
-        <h3 className="text-[13px] font-semibold uppercase tracking-wider text-theme-text-muted px-1">
+        <h3 className="text-xs font-mono uppercase tracking-wider text-theme-text-muted px-1">
           {sanitizePlainText(content.heading)}
         </h3>
       )}
 
-      <div className="space-y-3">
+      <div className={isEditorial ? "divide-y divide-theme-border/60" : "space-y-3"}>
         {content.items.map((item) => {
           const avatar = sanitizeUrl(item.avatarUrl);
+          const authorInitials = item.author
+            .split(" ")
+            .map((n) => n[0])
+            .filter(Boolean)
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
 
           return (
             <div
               key={item.id}
-              className="rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-5"
+              className={
+                isEditorial
+                  ? "py-5 first:pt-0 last:pb-0"
+                  : "rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-5 shadow-xs"
+              }
             >
-              <p className="text-sm leading-relaxed text-theme-text italic mb-4">
-                &ldquo;{sanitizePlainText(item.quote)}&rdquo;
-              </p>
+              <div className="flex items-start gap-3">
+                <Quote className="h-4 w-4 shrink-0 text-theme-text-muted/60 mt-1" />
+                <p className="text-sm sm:text-[15px] leading-relaxed text-theme-text italic flex-1">
+                  &ldquo;{sanitizePlainText(item.quote)}&rdquo;
+                </p>
+              </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 mt-4 pt-3 border-t border-theme-border/40">
                 {settings.showAvatars && (
-                  <div className="h-8 w-8 rounded-full bg-theme-bg-subtle border border-theme-border flex items-center justify-center text-xs font-bold text-theme-text">
+                  <div className="h-8 w-8 rounded-full bg-theme-bg-subtle border border-theme-border flex items-center justify-center text-xs font-semibold text-theme-text shrink-0">
                     {avatar && avatar !== "#" ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -183,17 +218,17 @@ function TestimonialsRenderer({
                         className="h-full w-full rounded-full object-cover"
                       />
                     ) : (
-                      item.author.charAt(0).toUpperCase()
+                      authorInitials || "U"
                     )}
                   </div>
                 )}
 
-                <div>
-                  <h5 className="text-xs font-semibold text-theme-text">
+                <div className="min-w-0">
+                  <h5 className="text-xs font-semibold text-theme-text truncate">
                     {sanitizePlainText(item.author)}
                   </h5>
                   {item.role && (
-                    <p className="text-[11px] text-theme-text-muted">
+                    <p className="text-[11px] text-theme-text-muted truncate mt-0.5">
                       {sanitizePlainText(item.role)}
                     </p>
                   )}
@@ -221,15 +256,16 @@ export const testimonialsWidget: WidgetDefinition<TestimonialsContent, Testimoni
     items: [
       {
         id: "t1",
-        quote: "Alex has a rare ability to translate ambiguous requirements into serene, razor-sharp digital interfaces.",
+        quote: "Alex has a rare instinct for product clarity and engineering precision. Everything shipped was pixel-perfect and on schedule.",
         author: "Sarah Chen",
-        role: "Head of Engineering, Veloce Labs",
+        role: "VP of Product, Acumen Design",
         avatarUrl: "",
       },
     ],
   },
   defaultSettings: {
     showAvatars: true,
+    style: "cards",
   },
   Editor: TestimonialsEditor,
   Renderer: TestimonialsRenderer,

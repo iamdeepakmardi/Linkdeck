@@ -347,7 +347,7 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
   paper: {
     id: "paper",
     name: "Stationery Paper",
-    tagline: "Notebook, post-it, index card.",
+    description: "Notebook, post-it, index card with warm ruled lines and tactile stationery feel.",
     tokens: {
       bg: "#fefaf0",
       bgSubtle: "#fff785",
@@ -363,7 +363,7 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
       noiseOpacity: 0.04,
     },
-  } as any,
+  },
 
   // 15. Kinetic
   kinetic: {
@@ -465,4 +465,41 @@ export function getThemeTokens(themeId?: string) {
     "--noise-opacity": noiseOpacity.toString(),
   };
 }
+
+export function getThemeAtmosphereClasses(themeId?: string): string {
+  switch (themeId) {
+    case "glassmorphism":
+      return "bg-gradient-to-tr from-[#312e81] via-[#4c0519] to-[#0f172a] text-white";
+    case "terminal":
+      return "bg-[#0A0E0A] text-[#00FF41] crt-scanlines font-mono";
+    case "cyberpunk":
+      return "bg-[#0A0A0F] text-[#00F0FF] font-mono";
+    case "paper":
+      return "bg-[#FEFAF0] paper-grid text-stone-900 font-serif";
+    case "claymorphism":
+      return "bg-[#E8F8F5] text-slate-900";
+    case "neumorphism":
+      return "bg-[#E2E8F0] text-slate-900";
+    case "swiss":
+      return "bg-white text-black font-sans";
+    case "editorial":
+      return "bg-[#FAF7F2] text-stone-900 font-serif";
+    case "bold":
+      return "bg-[#FFFDF8] text-black";
+    case "minimal":
+      return "bg-white text-black";
+    case "mono":
+      return "bg-[#18181b] text-[#fafafa] font-mono";
+    case "soft":
+      return "bg-[#f8f9fa] text-[#1f2937]";
+    case "warm":
+      return "bg-[#fdfbf7] text-[#2c2420]";
+    case "kinetic":
+      return "bg-[#121214] text-white";
+    case "clean":
+    default:
+      return "bg-theme-bg text-theme-text";
+  }
+}
+
 

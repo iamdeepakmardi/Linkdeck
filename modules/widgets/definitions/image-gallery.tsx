@@ -80,7 +80,7 @@ function ImageGalleryEditor({
                 value={item.url}
                 onChange={(e) => updateImage(idx, { url: e.target.value })}
                 placeholder="Image URL"
-                className="flex-1 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
               />
               {content.images.length > 1 && (
                 <button
@@ -96,17 +96,17 @@ function ImageGalleryEditor({
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
-                value={item.alt}
-                onChange={(e) => updateImage(idx, { alt: e.target.value })}
-                placeholder="Alt text"
-                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                value={item.title || ""}
+                onChange={(e) => updateImage(idx, { title: e.target.value })}
+                placeholder="Caption (optional)"
+                className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
               />
               <input
                 type="text"
-                value={item.title || ""}
-                onChange={(e) => updateImage(idx, { title: e.target.value })}
-                placeholder="Label / Title (optional)"
-                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                value={item.alt}
+                onChange={(e) => updateImage(idx, { alt: e.target.value })}
+                placeholder="Alt text"
+                className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
               />
             </div>
           </div>
@@ -120,7 +120,9 @@ function ImageGalleryEditor({
           </label>
           <select
             value={settings.columns}
-            onChange={(e) => onChangeSettings({ columns: e.target.value as "2" | "3" })}
+            onChange={(e) =>
+              onChangeSettings({ columns: e.target.value as "2" | "3" })
+            }
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
           >
             <option value="2">2 Columns</option>
@@ -135,13 +137,15 @@ function ImageGalleryEditor({
           <select
             value={settings.aspectRatio}
             onChange={(e) =>
-              onChangeSettings({ aspectRatio: e.target.value as "1/1" | "4/3" | "16/9" })
+              onChangeSettings({
+                aspectRatio: e.target.value as "1/1" | "4/3" | "16/9",
+              })
             }
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
           >
             <option value="1/1">1:1 Square</option>
             <option value="4/3">4:3 Standard</option>
-            <option value="16/9">16:9 Wide</option>
+            <option value="16/9">16:9 Widescreen</option>
           </select>
         </div>
       </div>
@@ -162,7 +166,7 @@ function ImageGalleryRenderer({
       : "aspect-square";
 
   return (
-    <div className={`grid ${colClass} gap-2 w-full`}>
+    <div className={`grid ${colClass} gap-2.5 w-full`}>
       {content.images.map((img) => {
         const safeSrc = sanitizeUrl(img.url);
         if (safeSrc === "#") return null;
@@ -170,7 +174,7 @@ function ImageGalleryRenderer({
         return (
           <div
             key={img.id}
-            className={`group relative overflow-hidden rounded-[var(--radius,12px)] bg-theme-bg-subtle ${aspectClass}`}
+            className={`group relative overflow-hidden rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle shadow-xs ${aspectClass}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -180,7 +184,7 @@ function ImageGalleryRenderer({
               className="h-full w-full object-cover transition-transform duration-140 ease-out group-hover:scale-105"
             />
             {img.title && (
-              <div className="absolute inset-x-0 bottom-0 bg-background/90 p-2 text-theme-text-muted text-[13px] text-left truncate backdrop-blur-sm">
+              <div className="absolute inset-x-0 bottom-0 bg-background/85 p-2 text-theme-text-muted text-[12px] text-left truncate backdrop-blur-sm border-t border-border/40">
                 {sanitizePlainText(img.title)}
               </div>
             )}

@@ -1,6 +1,6 @@
 import React from "react";
 import { z } from "zod";
-import { Briefcase, Check, Plus, Trash2 } from "lucide-react";
+import { Briefcase, Check, Plus, Trash2, ArrowRight } from "lucide-react";
 import type { WidgetDefinition, WidgetEditorProps, WidgetRendererProps } from "../types";
 import { sanitizePlainText, sanitizeUrl } from "../security";
 
@@ -35,12 +35,12 @@ function ServicesEditor({
   const addService = () => {
     const newService = {
       id: Math.random().toString(36).slice(2, 9),
-      name: "New Service",
-      price: "$1,500+",
-      description: "Brief scope description...",
-      deliverables: ["Deliverable 1", "Deliverable 2"],
-      ctaUrl: "mailto:hello@example.com",
-      ctaText: "Book now",
+      name: "Product Design Sprint",
+      price: "$2,500",
+      description: "Two-week deep dive from discovery through high-fidelity Figma prototypes.",
+      deliverables: ["User journeys & wireframes", "Figma design system", "Interactive prototype"],
+      ctaUrl: "mailto:alex@example.com",
+      ctaText: "Book Sprint",
     };
     onChangeContent({ services: [...content.services, newService] });
   };
@@ -68,7 +68,7 @@ function ServicesEditor({
           type="text"
           value={content.sectionTitle || ""}
           onChange={(e) => onChangeContent({ sectionTitle: e.target.value })}
-          placeholder="Services & Engagements"
+          placeholder="Services & Offerings"
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
         />
       </div>
@@ -76,7 +76,7 @@ function ServicesEditor({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-theme-text-muted">
-            Service Offerings ({content.services.length})
+            Service Packages ({content.services.length})
           </span>
           <button
             type="button"
@@ -99,14 +99,14 @@ function ServicesEditor({
                 value={srv.name}
                 onChange={(e) => updateService(idx, { name: e.target.value })}
                 placeholder="Service Name"
-                className="w-2/3 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none font-semibold"
               />
               <input
                 type="text"
                 value={srv.price || ""}
                 onChange={(e) => updateService(idx, { price: e.target.value })}
-                placeholder="Price (e.g. $2,000)"
-                className="w-1/3 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                placeholder="Price (e.g. $1,500)"
+                className="w-24 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
               />
               {content.services.length > 1 && (
                 <button
@@ -123,24 +123,24 @@ function ServicesEditor({
               rows={2}
               value={srv.description}
               onChange={(e) => updateService(idx, { description: e.target.value })}
-              placeholder="Scope details and timeline..."
-              className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none resize-none"
+              placeholder="Scope description..."
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none resize-none"
             />
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
                 value={srv.ctaText}
                 onChange={(e) => updateService(idx, { ctaText: e.target.value })}
-                placeholder="Button label"
-                className="w-1/3 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                placeholder="Button Label"
+                className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
               />
               <input
                 type="text"
                 value={srv.ctaUrl || ""}
                 onChange={(e) => updateService(idx, { ctaUrl: e.target.value })}
-                placeholder="Target URL or mailto:..."
-                className="w-2/3 rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none"
+                placeholder="URL or mailto:"
+                className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
               />
             </div>
           </div>
@@ -156,8 +156,8 @@ function ServicesEditor({
           onChange={(e) => onChangeSettings({ layout: e.target.value as "cards" | "list" })}
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
         >
-          <option value="cards">Cards</option>
-          <option value="list">Minimal List</option>
+          <option value="cards">Bordered Cards</option>
+          <option value="list">Minimal Row List</option>
         </select>
       </div>
     </div>
@@ -169,29 +169,77 @@ function ServicesRenderer({
   settings,
   isEditorPreview,
 }: WidgetRendererProps<ServicesContent, ServicesSettings>) {
+  const isList = settings.layout === "list";
+
   return (
     <div className="w-full space-y-4">
       {content.sectionTitle && (
-        <h3 className="text-[13px] font-semibold uppercase tracking-wider text-theme-text-muted px-1">
+        <h3 className="text-xs font-mono uppercase tracking-wider text-theme-text-muted px-1">
           {sanitizePlainText(content.sectionTitle)}
         </h3>
       )}
 
-      <div className="space-y-3">
+      <div className={isList ? "divide-y divide-theme-border/60" : "space-y-3"}>
         {content.services.map((srv) => {
           const safeCta = sanitizeUrl(srv.ctaUrl);
+
+          if (isList) {
+            return (
+              <div
+                key={srv.id}
+                className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-theme-text truncate">
+                      {sanitizePlainText(srv.name)}
+                    </h4>
+                    {srv.price && (
+                      <span className="text-xs font-mono font-medium text-theme-text-muted">
+                        · {sanitizePlainText(srv.price)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-theme-text-muted leading-relaxed mt-0.5">
+                    {sanitizePlainText(srv.description)}
+                  </p>
+                </div>
+
+                {srv.ctaUrl && (
+                  <div className="shrink-0">
+                    {isEditorPreview ? (
+                      <div className="inline-flex items-center gap-1 text-xs font-semibold text-theme-text">
+                        <span>{sanitizePlainText(srv.ctaText) || "Inquire"}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </div>
+                    ) : (
+                      <a
+                        href={safeCta}
+                        target={safeCta.startsWith("mailto:") ? undefined : "_blank"}
+                        rel={safeCta.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-theme-text hover:opacity-75 transition-opacity"
+                      >
+                        <span>{sanitizePlainText(srv.ctaText) || "Inquire"}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          }
 
           return (
             <div
               key={srv.id}
-              className="rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-5 hover:border-theme-text transition-colors"
+              className="rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg p-5 hover:border-theme-text/60 transition-all duration-140 ease-out shadow-xs"
             >
               <div className="flex items-start justify-between gap-3 mb-2">
                 <h4 className="text-base font-semibold text-theme-text">
                   {sanitizePlainText(srv.name)}
                 </h4>
                 {srv.price && (
-                  <span className="text-sm font-mono font-semibold text-theme-text shrink-0">
+                  <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full border border-theme-border bg-theme-bg-subtle text-theme-text shrink-0">
                     {sanitizePlainText(srv.price)}
                   </span>
                 )}
@@ -202,13 +250,13 @@ function ServicesRenderer({
               </p>
 
               {srv.deliverables && srv.deliverables.length > 0 && (
-                <ul className="mb-4 space-y-1.5 border-t border-theme-border/60 pt-3">
+                <ul className="mb-4 space-y-1.5 border-t border-theme-border/40 pt-3">
                   {srv.deliverables.map((item, dIdx) => (
                     <li
                       key={dIdx}
                       className="flex items-center gap-2 text-xs text-theme-text-muted"
                     >
-                      <Check className="h-3.5 w-3.5 text-foreground shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                       <span>{sanitizePlainText(item)}</span>
                     </li>
                   ))}
@@ -216,19 +264,21 @@ function ServicesRenderer({
               )}
 
               {srv.ctaUrl && (
-                <div className="pt-2">
+                <div className="pt-1">
                   {isEditorPreview ? (
-                    <div className="inline-flex rounded-lg border border-theme-border px-3.5 py-1.5 text-xs font-semibold text-theme-text">
-                      {sanitizePlainText(srv.ctaText) || "Inquire"}
+                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-theme-border bg-theme-bg-subtle px-3.5 py-1.5 text-xs font-semibold text-theme-text">
+                      <span>{sanitizePlainText(srv.ctaText) || "Inquire"}</span>
+                      <ArrowRight className="h-3 w-3" />
                     </div>
                   ) : (
                     <a
                       href={safeCta}
                       target={safeCta.startsWith("mailto:") ? undefined : "_blank"}
                       rel={safeCta.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-theme-border bg-theme-bg px-3.5 py-1.5 text-xs font-semibold text-theme-text hover:border-theme-text transition"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-theme-border bg-theme-bg-subtle px-3.5 py-1.5 text-xs font-semibold text-theme-text hover:border-theme-text transition-all duration-140"
                     >
                       <span>{sanitizePlainText(srv.ctaText) || "Inquire"}</span>
+                      <ArrowRight className="h-3 w-3" />
                     </a>
                   )}
                 </div>
@@ -244,23 +294,23 @@ function ServicesRenderer({
 export const servicesWidget: WidgetDefinition<ServicesContent, ServicesSettings> = {
   type: "services",
   name: "Services & Offerings",
-  description: "Present consulting, design, or engineering services with pricing and inquiries.",
+  description: "Present consulting, freelance scopes, deliverables, and booking actions.",
   category: "conversion",
   icon: Briefcase,
   schemaVersion: 1,
   contentSchema: servicesContentSchema,
   settingsSchema: servicesSettingsSchema,
   defaultContent: {
-    sectionTitle: "Available Engagements",
+    sectionTitle: "Available Services",
     services: [
       {
-        id: "s1",
-        name: "Product Design Sprint",
-        price: "$2,400 / sprint",
-        description: "One-week focused sprint from initial wireframes to production-ready design tokens.",
-        deliverables: ["Interactive prototypes", "Design token architecture", "Component guidelines"],
+        id: "srv1",
+        name: "Design System & UI Architecture",
+        price: "$3,500+",
+        description: "Complete scalable design tokens, accessible React component library, and documentation.",
+        deliverables: ["Tailwind & Radix token architecture", "Component catalog", "Accessibility WCAG audit"],
         ctaUrl: "mailto:hello@example.com",
-        ctaText: "Inquire availability",
+        ctaText: "Book Service",
       },
     ],
   },
