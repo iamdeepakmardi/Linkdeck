@@ -103,76 +103,78 @@ export default async function AnalyticsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Analytics</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
+          <h1 className="text-[28px] font-medium tracking-tight text-foreground font-display">Analytics</h1>
+          <p className="text-[15px] text-theme-text-muted mt-1.5">
             Privacy-conscious performance metrics for @{page.username} over the last 30 days.
           </p>
         </div>
         <Link
           href={`/${page.username}`}
           target="_blank"
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition"
+          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-theme-bg-subtle px-3 py-1.5 text-xs font-medium text-foreground hover:bg-border/60 transition duration-140 ease-out"
         >
           View Live Page
-          <ExternalLink className="h-3 w-3 text-muted-foreground" />
+          <ExternalLink className="h-3 w-3 text-theme-text-muted" />
         </Link>
       </div>
 
       {/* Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Total Views</span>
-            <Eye className="h-4 w-4" />
+        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">Total Views</span>
+            <Eye className="h-4 w-4 text-theme-text-muted" />
           </div>
-          <div className="mt-3 text-2xl font-bold text-foreground">{totalViews.toLocaleString()}</div>
-          <p className="mt-1 text-[11px] text-muted-foreground">All page renders</p>
+          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+            {totalViews.toLocaleString()}
+          </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Unique Visitors</span>
-            <Users className="h-4 w-4" />
+        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">Unique Visitors</span>
+            <Users className="h-4 w-4 text-theme-text-muted" />
           </div>
-          <div className="mt-3 text-2xl font-bold text-foreground">
+          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
             {estimatedUniques.toLocaleString()}
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">Rotating daily estimate</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Total Clicks</span>
-            <MousePointerClick className="h-4 w-4" />
+        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">Total Clicks</span>
+            <MousePointerClick className="h-4 w-4 text-theme-text-muted" />
           </div>
-          <div className="mt-3 text-2xl font-bold text-foreground">{totalClicks.toLocaleString()}</div>
-          <p className="mt-1 text-[11px] text-muted-foreground">Outbound link interactions</p>
+          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+            {totalClicks.toLocaleString()}
+          </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Click-Through Rate</span>
-            <BarChart3 className="h-4 w-4" />
+        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">Click-Through Rate</span>
+            <BarChart3 className="h-4 w-4 text-theme-text-muted" />
           </div>
-          <div className="mt-3 text-2xl font-bold text-foreground">{ctr}%</div>
-          <p className="mt-1 text-[11px] text-muted-foreground">Clicks per page view</p>
+          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+            {ctr}%
+          </div>
         </div>
       </div>
 
       {/* Chart Section */}
-      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-6 hover:border-foreground/30 transition-colors duration-140 ease-out">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">Traffic Trend</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">Views and clicks for the past 7 days</p>
+            <h2 className="text-sm font-medium text-foreground">Traffic Trend</h2>
+            <p className="text-xs text-theme-text-muted mt-0.5">Views and clicks for the past 7 days</p>
           </div>
         </div>
         <AnalyticsChart data={chartData} />
       </div>
 
       {/* Link Performance Table */}
-      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="text-sm font-semibold text-foreground">Link Performance</h2>
+      <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-6 hover:border-foreground/30 transition-colors duration-140 ease-out">
+        <h2 className="text-sm font-medium text-foreground">Link Performance</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
           Interaction breakdown by link and project widget
         </p>
