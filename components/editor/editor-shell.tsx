@@ -263,18 +263,18 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
   }, []);
 
   return (
-    <div className="flex h-[calc(100vh-65px)] flex-col bg-theme-bg-subtle/30 overflow-hidden">
+    <div className="flex h-[calc(100vh-65px)] flex-col bg-[#FAF8F5] overflow-hidden">
       {/* Editor Sub-Header Toolbar */}
-      <div className="flex h-12 items-center justify-between border-b border-border bg-background px-4">
+      <div className="flex h-14 items-center justify-between border-b-2 border-black bg-white px-4 shrink-0">
         {/* Mobile Tab Selectors */}
-        <div className="flex lg:hidden items-center gap-1">
+        <div className="flex lg:hidden items-center gap-1.5">
           <button
             type="button"
             onClick={() => setMobileTab("library")}
-            className={`rounded px-2.5 py-1 text-xs font-semibold ${
+            className={`border-2 border-black px-2.5 py-1 text-xs font-black uppercase tracking-wider transition-all duration-140 ${
               mobileTab === "library"
-                ? "bg-foreground text-background"
-                : "text-theme-text-muted hover:text-foreground"
+                ? "bg-[#FFE600] text-black shadow-[2px_2px_0px_#000]"
+                : "bg-white text-black hover:bg-[#FAF8F5]"
             }`}
           >
             Library
@@ -282,10 +282,10 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
           <button
             type="button"
             onClick={() => setMobileTab("canvas")}
-            className={`rounded px-2.5 py-1 text-xs font-semibold ${
+            className={`border-2 border-black px-2.5 py-1 text-xs font-black uppercase tracking-wider transition-all duration-140 ${
               mobileTab === "canvas"
-                ? "bg-foreground text-background"
-                : "text-theme-text-muted hover:text-foreground"
+                ? "bg-[#FFE600] text-black shadow-[2px_2px_0px_#000]"
+                : "bg-white text-black hover:bg-[#FAF8F5]"
             }`}
           >
             Canvas ({widgets.length})
@@ -293,33 +293,32 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
           <button
             type="button"
             onClick={() => setMobileTab("settings")}
-            className={`rounded px-2.5 py-1 text-xs font-semibold ${
+            className={`border-2 border-black px-2.5 py-1 text-xs font-black uppercase tracking-wider transition-all duration-140 ${
               mobileTab === "settings"
-                ? "bg-foreground text-background"
-                : "text-theme-text-muted hover:text-foreground"
+                ? "bg-[#FFE600] text-black shadow-[2px_2px_0px_#000]"
+                : "bg-white text-black hover:bg-[#FAF8F5]"
             }`}
           >
             Settings
           </button>
         </div>
 
-        {/* Desktop Title & Live Link: Notion-style back arrow + title, slug link */}
+        {/* Desktop Title & Live Link */}
         <div className="hidden lg:flex items-center gap-2.5">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs text-theme-text-muted hover:text-foreground transition duration-140 ease-out"
+            className="inline-flex items-center gap-1.5 border-2 border-black bg-white px-3 py-1.5 text-xs font-black uppercase tracking-wide text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="font-medium text-foreground">{page.title || page.username}</span>
+            <ArrowLeft className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>{page.title || page.username}</span>
           </Link>
-          <span className="text-border text-xs">/</span>
           <a
             href={`/${page.username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-mono text-theme-text-muted hover:text-foreground transition duration-140 ease-out"
+            className="inline-flex items-center gap-1.5 border-2 border-black bg-[#A6FAE2] px-3 py-1.5 text-xs font-mono font-bold text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
           >
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-3 w-3 stroke-[2.5]" />
             <span>/{page.username}</span>
           </a>
         </div>
@@ -329,51 +328,51 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
           <button
             type="button"
             onClick={() => setIsExpandModalOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-theme-bg-subtle px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-border/60 transition"
+            className="hidden sm:inline-flex items-center gap-1.5 border-2 border-black bg-[#FFE600] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
           >
-            <Sparkles className="h-3.5 w-3.5 text-foreground" />
+            <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>Expand Page</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsThemeDrawerOpen(!isThemeDrawerOpen)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 border-2 border-black px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140 ${
               isThemeDrawerOpen
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-background text-foreground hover:bg-theme-bg-subtle"
+                ? "bg-[#7DD3FC]"
+                : "bg-white"
             }`}
           >
-            <Palette className="h-3.5 w-3.5" />
+            <Palette className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>Theme</span>
           </button>
 
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-theme-bg-subtle p-0.5">
+          <div className="flex items-center border-2 border-black bg-[#FAF8F5] p-0.5 shadow-[2px_2px_0px_#000]">
             <button
               type="button"
               onClick={() => setPreviewMode("mobile")}
               title="Mobile preview"
               aria-label="Toggle mobile preview"
-              className={`rounded-md p-1.5 transition ${
+              className={`p-1.5 transition ${
                 previewMode === "mobile"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-theme-text-muted hover:text-foreground"
+                  ? "bg-black text-white"
+                  : "text-black hover:bg-neutral-200"
               }`}
             >
-              <Smartphone className="h-4 w-4" />
+              <Smartphone className="h-4 w-4 stroke-[2.5]" />
             </button>
             <button
               type="button"
               onClick={() => setPreviewMode("desktop")}
               title="Desktop preview"
               aria-label="Toggle desktop preview"
-              className={`rounded-md p-1.5 transition ${
+              className={`p-1.5 transition ${
                 previewMode === "desktop"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-theme-text-muted hover:text-foreground"
+                  ? "bg-black text-white"
+                  : "text-black hover:bg-neutral-200"
               }`}
             >
-              <Laptop className="h-4 w-4" />
+              <Laptop className="h-4 w-4 stroke-[2.5]" />
             </button>
           </div>
         </div>
@@ -384,18 +383,18 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
             <button
               type="button"
               onClick={handleUndoDelete}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-black uppercase text-black hover:underline"
             >
-              <Undo2 className="h-3 w-3" />
-              <span>Undo delete</span>
+              <Undo2 className="h-3.5 w-3.5 stroke-[2.5]" />
+              <span>Undo</span>
             </button>
           )}
 
           <div className="text-right">
-            <span className="text-[11px] font-mono text-theme-text-muted">
-              {saveStatus === "saving" && "Saving changes…"}
-              {saveStatus === "saved" && "All changes saved"}
-              {saveStatus === "error" && "Error saving"}
+            <span className="border border-black bg-white px-2.5 py-1 text-[10px] font-mono font-black uppercase text-black shadow-[1px_1px_0px_#000]">
+              {saveStatus === "saving" && "Saving…"}
+              {saveStatus === "saved" && "Saved"}
+              {saveStatus === "error" && "Error"}
             </span>
           </div>
         </div>
@@ -405,7 +404,7 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Pane: Widget Library */}
         <div
-          className={`w-full lg:w-72 shrink-0 ${
+          className={`w-full lg:w-72 shrink-0 border-r-2 border-black bg-white ${
             mobileTab === "library" ? "block" : "hidden lg:block"
           }`}
         >
@@ -415,30 +414,30 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
         {/* Center Pane: WYSIWYG Page Canvas */}
         <div
           style={getThemeCssVariables(currentTheme)}
-          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-theme-bg transition-colors duration-140 ${
+          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-[#FAF8F5] transition-colors duration-140 ${
             mobileTab === "canvas" ? "flex" : "hidden lg:flex"
           }`}
         >
           <div
             className={`w-full transition-all duration-140 ${
               previewMode === "mobile"
-                ? "max-w-[420px] rounded-[36px] border border-theme-border bg-theme-bg shadow-sm p-5 my-auto"
-                : "max-w-[640px] rounded-2xl border border-theme-border bg-theme-bg p-6 my-auto"
+                ? "max-w-[420px] rounded-[36px] border-4 border-black bg-white shadow-[8px_8px_0px_#000] p-6 my-auto"
+                : "max-w-[640px] rounded-2xl border-4 border-black bg-white shadow-[8px_8px_0px_#000] p-6 my-auto"
             }`}
           >
             {/* Device Frame URL bar strip */}
-            <div className="mb-4 flex items-center justify-center">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-theme-border/60 bg-theme-bg-subtle/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
-                <span className="text-[11px] font-mono text-theme-text-muted select-all">
-                  linkdeck.app/{page.username}
+            <div className="mb-5 flex items-center justify-center">
+              <div className="flex items-center gap-2 px-3.5 py-1 border-2 border-black bg-[#FAF8F5] shadow-[2px_2px_0px_#000]">
+                <span className="h-2 w-2 rounded-full border border-black bg-[#A6FAE2]" />
+                <span className="text-[11px] font-mono font-bold text-black select-all">
+                  linkdeck.dev/{page.username}
                 </span>
               </div>
             </div>
 
             <div className="mb-4 text-center">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-theme-text-muted">
-                Canvas Preview ({widgets.length} widgets · Theme: {currentTheme})
+              <span className="border border-black bg-black text-white px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider">
+                Preview ({widgets.length} widgets · Theme: {currentTheme})
               </span>
             </div>
 

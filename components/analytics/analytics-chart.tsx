@@ -23,7 +23,7 @@ interface AnalyticsChartProps {
 export function AnalyticsChart({ data }: AnalyticsChartProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/5 text-xs text-neutral-400">
+      <div className="flex h-64 items-center justify-center border-2 border-dashed border-black bg-[#FAF8F5] text-xs font-mono font-bold text-black">
         No traffic data recorded for this period yet.
       </div>
     );
@@ -38,46 +38,47 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
         >
           <defs>
             <linearGradient id="viewsGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#a855f7" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#a855f7" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.0} />
             </linearGradient>
             <linearGradient id="clicksGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+              <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.06)" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e5e5" />
           <XAxis
             dataKey="date"
             tickLine={false}
-            axisLine={false}
-            tick={{ fontSize: 11, fill: "#71717a" }}
+            axisLine={{ stroke: "#000000", strokeWidth: 1.5 }}
+            tick={{ fontSize: 11, fill: "#000000", fontFamily: "monospace", fontWeight: 600 }}
             dy={8}
           />
           <YAxis
             tickLine={false}
-            axisLine={false}
-            tick={{ fontSize: 11, fill: "#71717a" }}
+            axisLine={{ stroke: "#000000", strokeWidth: 1.5 }}
+            tick={{ fontSize: 11, fill: "#000000", fontFamily: "monospace", fontWeight: 600 }}
             allowDecimals={false}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#0d0d12",
-              borderColor: "rgba(255, 255, 255, 0.12)",
-              borderRadius: "12px",
-              boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
+              backgroundColor: "#ffffff",
+              border: "2px solid #000000",
+              borderRadius: "0px",
+              boxShadow: "4px 4px 0px #000000",
               fontSize: "12px",
-              color: "#ffffff",
+              color: "#000000",
+              fontWeight: 600,
             }}
-            labelStyle={{ fontWeight: 600, color: "#ffffff", marginBottom: "4px" }}
-            itemStyle={{ color: "#d4d4d8", padding: "2px 0" }}
+            labelStyle={{ fontWeight: 800, color: "#000000", marginBottom: "4px", textTransform: "uppercase" }}
+            itemStyle={{ color: "#000000", padding: "2px 0", fontWeight: 600 }}
           />
           <Area
             type="monotone"
             dataKey="views"
             name="Page Views"
-            stroke="#a855f7"
-            strokeWidth={2.5}
+            stroke="#7C3AED"
+            strokeWidth={3}
             fillOpacity={1}
             fill="url(#viewsGradient)"
           />
@@ -85,8 +86,8 @@ export function AnalyticsChart({ data }: AnalyticsChartProps) {
             type="monotone"
             dataKey="clicks"
             name="Link Clicks"
-            stroke="#10b981"
-            strokeWidth={2.5}
+            stroke="#059669"
+            strokeWidth={3}
             fillOpacity={1}
             fill="url(#clicksGradient)"
           />

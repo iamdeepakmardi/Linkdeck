@@ -116,128 +116,176 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-2 border-black pb-6">
         <div>
-          <h1 className="text-[28px] font-medium tracking-tight text-foreground font-display">
-            Analytics
+          <div className="inline-flex items-center gap-2 border-2 border-black bg-[#FFE600] px-3 py-0.5 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000] mb-2">
+            <BarChart3 className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Live Privacy Telemetry</span>
+          </div>
+          <h1 className="text-3xl font-black tracking-tight text-black font-display uppercase">
+            Analytics & Traffic
           </h1>
-          <p className="text-[15px] text-theme-text-muted mt-1.5">
-            Privacy-conscious performance metrics for @{page.username} over the
-            last 30 days.
+          <p className="text-sm font-medium text-neutral-700 mt-1">
+            Privacy-conscious performance metrics for{" "}
+            <span className="font-mono font-bold text-black bg-[#A6FAE2] px-1.5 py-0.5 border border-black">
+              @{page.username}
+            </span>{" "}
+            over the last 30 days.
           </p>
         </div>
         <Link
           href={`/${page.username}`}
           target="_blank"
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-theme-bg-subtle px-3 py-1.5 text-xs font-medium text-foreground hover:bg-border/60 transition duration-140 ease-out"
+          className="inline-flex items-center gap-2 self-start border-2 border-black bg-white px-4 py-2 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all duration-140"
         >
-          View Live Page
-          <ExternalLink className="h-3 w-3 text-theme-text-muted" />
+          <span>View Live Page</span>
+          <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
         </Link>
       </div>
 
-      {/* Metric Cards */}
+      {/* Metric Cards - Neo-Brutalist Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+        {/* Total Views */}
+        <div className="border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[6px_6px_0px_#000]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
+            <span className="border border-black bg-[#FFE600] px-2 py-0.5 text-[10px] font-mono font-black uppercase tracking-wider text-black">
               Total Views
             </span>
-            <Eye className="h-4 w-4 text-theme-text-muted" />
+            <div className="flex h-7 w-7 items-center justify-center border-2 border-black bg-[#FAF8F5]">
+              <Eye className="h-4 w-4 text-black stroke-[2.5]" />
+            </div>
           </div>
-          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+          <div className="mt-4 text-3xl font-black font-mono tabular-nums text-black leading-none">
             {totalViews.toLocaleString()}
           </div>
+          <p className="mt-2 text-[11px] font-medium text-neutral-600">
+            Recorded page impressions
+          </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+        {/* Unique Visitors */}
+        <div className="border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[6px_6px_0px_#000]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-              Unique Visitors
+            <span className="border border-black bg-[#A6FAE2] px-2 py-0.5 text-[10px] font-mono font-black uppercase tracking-wider text-black">
+              Uniques
             </span>
-            <Users className="h-4 w-4 text-theme-text-muted" />
+            <div className="flex h-7 w-7 items-center justify-center border-2 border-black bg-[#FAF8F5]">
+              <Users className="h-4 w-4 text-black stroke-[2.5]" />
+            </div>
           </div>
-          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+          <div className="mt-4 text-3xl font-black font-mono tabular-nums text-black leading-none">
             {estimatedUniques.toLocaleString()}
           </div>
+          <p className="mt-2 text-[11px] font-medium text-neutral-600">
+            Distinct visitor sessions
+          </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+        {/* Total Clicks */}
+        <div className="border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[6px_6px_0px_#000]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-              Total Clicks
+            <span className="border border-black bg-[#7DD3FC] px-2 py-0.5 text-[10px] font-mono font-black uppercase tracking-wider text-black">
+              Link Clicks
             </span>
-            <MousePointerClick className="h-4 w-4 text-theme-text-muted" />
+            <div className="flex h-7 w-7 items-center justify-center border-2 border-black bg-[#FAF8F5]">
+              <MousePointerClick className="h-4 w-4 text-black stroke-[2.5]" />
+            </div>
           </div>
-          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+          <div className="mt-4 text-3xl font-black font-mono tabular-nums text-black leading-none">
             {totalClicks.toLocaleString()}
           </div>
+          <p className="mt-2 text-[11px] font-medium text-neutral-600">
+            Total button interactions
+          </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-5 hover:border-foreground/30 transition-colors duration-140 ease-out">
+        {/* CTR */}
+        <div className="border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[6px_6px_0px_#000]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
-              Click-Through Rate
+            <span className="border border-black bg-[#FF6B8B] px-2 py-0.5 text-[10px] font-mono font-black uppercase tracking-wider text-white">
+              Conversion
             </span>
-            <BarChart3 className="h-4 w-4 text-theme-text-muted" />
+            <div className="flex h-7 w-7 items-center justify-center border-2 border-black bg-[#FAF8F5]">
+              <BarChart3 className="h-4 w-4 text-black stroke-[2.5]" />
+            </div>
           </div>
-          <div className="mt-3 text-[32px] font-medium tabular-nums text-foreground leading-none">
+          <div className="mt-4 text-3xl font-black font-mono tabular-nums text-black leading-none">
             {ctr}%
           </div>
+          <p className="mt-2 text-[11px] font-medium text-neutral-600">
+            Click-through rate (CTR)
+          </p>
         </div>
       </div>
 
       {/* Chart Section */}
-      <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-6 hover:border-foreground/30 transition-colors duration-140 ease-out">
-        <div className="flex items-center justify-between">
+      <div className="border-3 border-black bg-white p-6 shadow-[5px_5px_0px_#000]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b-2 border-black pb-4 mb-4">
           <div>
-            <h2 className="text-sm font-medium text-foreground">
-              Traffic Trend
+            <h2 className="text-base font-black uppercase tracking-wide text-black">
+              7-Day Traffic Trend
             </h2>
-            <p className="text-xs text-theme-text-muted mt-0.5">
-              Views and clicks for the past 7 days
+            <p className="text-xs font-medium text-neutral-600 mt-0.5">
+              Daily breakdown of page views and link clicks
             </p>
+          </div>
+          <div className="flex items-center gap-3 text-xs font-bold font-mono">
+            <div className="flex items-center gap-1.5">
+              <span className="h-3 w-3 border border-black bg-[#7C3AED]" />
+              <span className="text-black">Views</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="h-3 w-3 border border-black bg-[#059669]" />
+              <span className="text-black">Clicks</span>
+            </div>
           </div>
         </div>
         <AnalyticsChart data={chartData} />
       </div>
 
       {/* Link Performance Table */}
-      <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-6 hover:border-foreground/30 transition-colors duration-140 ease-out">
-        <h2 className="text-sm font-medium text-foreground">
-          Link Performance
-        </h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Interaction breakdown by link and project widget
-        </p>
+      <div className="border-3 border-black bg-white p-6 shadow-[5px_5px_0px_#000]">
+        <div className="border-b-2 border-black pb-4">
+          <h2 className="text-base font-black uppercase tracking-wide text-black">
+            Link & Widget Performance
+          </h2>
+          <p className="text-xs font-medium text-neutral-600 mt-0.5">
+            Real interaction counts per active link and project button
+          </p>
+        </div>
 
         {linkPerformance.length === 0 ? (
-          <div className="mt-6 rounded-lg border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
+          <div className="mt-6 border-2 border-dashed border-black bg-[#FAF8F5] py-8 text-center text-xs font-bold text-neutral-600">
             No link buttons or interactive items configured on this page yet.
           </div>
         ) : (
-          <div className="mt-4 divide-y divide-border">
+          <div className="mt-4 divide-y-2 divide-black">
             {linkPerformance.map((link) => (
               <div
                 key={link.id}
-                className="flex items-center justify-between py-3"
+                className="flex items-center justify-between py-3.5 hover:bg-[#FAF8F5] px-2 transition-colors duration-140"
               >
                 <div className="min-w-0 pr-4">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {link.title}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="border border-black bg-black text-white px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase">
+                      {link.type}
+                    </span>
+                    <p className="truncate text-sm font-bold text-black">
+                      {link.title}
+                    </p>
+                  </div>
                   {link.url && (
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-xs font-mono text-neutral-500 mt-0.5">
                       {link.url}
                     </p>
                   )}
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-sm font-semibold text-foreground">
-                    {link.clicks.toLocaleString()}
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-1.5">
-                    clicks
+                  <span className="border-2 border-black bg-[#FFE600] px-2.5 py-1 text-sm font-black font-mono text-black shadow-[2px_2px_0px_#000]">
+                    {link.clicks.toLocaleString()}{" "}
+                    <span className="text-[10px] font-sans font-bold uppercase">
+                      clicks
+                    </span>
                   </span>
                 </div>
               </div>

@@ -50,28 +50,28 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   return (
     <div className="space-y-8">
       {/* Publish & Status Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-border bg-theme-bg-subtle p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000]">
         <div className="flex items-center gap-3">
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
+            className={`flex h-11 w-11 items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000] ${
               published
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                ? "bg-[#A6FAE2] text-black"
+                : "bg-[#FFE600] text-black"
             }`}
           >
-            {published ? <Globe className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+            {published ? <Globe className="h-5 w-5 stroke-[2.5]" /> : <Lock className="h-5 w-5 stroke-[2.5]" />}
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-foreground">
-                Page Status: {published ? "Published & Live" : "Private Draft"}
+              <h2 className="text-sm font-black uppercase tracking-wide text-black">
+                Status: {published ? "Published & Live on Edge" : "Private Draft Mode"}
               </h2>
             </div>
-            <p className="text-xs text-theme-text-muted mt-0.5">
+            <p className="text-xs font-medium text-neutral-600 mt-0.5">
               {published
-                ? "Your Linkdeck is edge-cached and visible to the world."
-                : "Only you can see this page. Visitors will see a draft notice."}
+                ? "Your Linkdeck is edge-cached and visible to the public."
+                : "Only you can see this page. Visitors will receive a draft notice."}
             </p>
           </div>
         </div>
@@ -82,10 +82,10 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               href={`/${currentUsername}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground hover:bg-theme-bg-subtle transition"
+              className="inline-flex items-center gap-1.5 border-2 border-black bg-white px-3.5 py-2 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
             >
               <span>View live page</span>
-              <ExternalLink className="h-3.5 w-3.5 text-theme-text-muted" />
+              <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
             </a>
           )}
 
@@ -93,10 +93,10 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
             type="button"
             onClick={handleTogglePublish}
             disabled={isPublishPending}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 border-2 border-black px-4 py-2 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all duration-140 disabled:opacity-50 ${
               published
-                ? "border border-border bg-background text-foreground hover:bg-theme-bg-subtle"
-                : "bg-foreground text-background hover:opacity-90"
+                ? "bg-white hover:bg-neutral-100"
+                : "bg-[#A6FAE2]"
             }`}
           >
             {isPublishPending ? (
@@ -118,7 +118,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
         {state?.error && (
           <div
             role="alert"
-            className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400"
+            className="border-2 border-black bg-[#FF6B8B] p-4 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_#000]"
           >
             {state.error}
           </div>
@@ -127,25 +127,25 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
         {state?.success && (
           <div
             role="status"
-            className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-2"
+            className="border-2 border-black bg-[#A6FAE2] p-4 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#000] flex items-center gap-2"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 stroke-[2.5]" />
             <span>{state.message}</span>
           </div>
         )}
 
         {/* Section 1: Public Identity */}
-        <div className="rounded-xl border border-border bg-background p-6 space-y-5">
-          <div className="border-b border-border pb-3">
-            <h3 className="font-semibold text-foreground text-sm">Identity & Bio</h3>
-            <p className="text-xs text-theme-text-muted mt-0.5">
+        <div className="border-3 border-black bg-white p-6 shadow-[5px_5px_0px_#000] space-y-5">
+          <div className="border-b-2 border-black pb-3">
+            <h3 className="font-black text-sm uppercase tracking-wide text-black">Identity &amp; Bio</h3>
+            <p className="text-xs font-medium text-neutral-600 mt-0.5">
               Your name, photo, and short bio shown at the top of your page.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-6 items-start">
             <div className="flex flex-col items-center gap-2">
-              <div className="h-20 w-20 rounded-full border border-border bg-theme-bg-subtle overflow-hidden flex items-center justify-center text-lg font-bold text-foreground">
+              <div className="h-20 w-20 border-3 border-black bg-[#FAF8F5] shadow-[3px_3px_0px_#000] overflow-hidden flex items-center justify-center text-xl font-black text-black">
                 {avatarPreview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -158,14 +158,14 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   (initialData.name || "U").charAt(0).toUpperCase()
                 )}
               </div>
-              <span className="text-[11px] text-theme-text-muted">Preview</span>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">Preview</span>
             </div>
 
             <div className="flex-1 w-full space-y-4">
               <div>
                 <label
                   htmlFor="name"
-                  className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1.5"
+                  className="block text-xs font-black uppercase tracking-wider text-black mb-1.5"
                 >
                   Display Name
                 </label>
@@ -176,7 +176,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   required
                   defaultValue={initialData.name}
                   placeholder="Alex Rivera"
-                  className="w-full rounded-lg border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground transition"
+                  className="w-full border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium text-black placeholder:text-neutral-400 focus:outline-none focus:ring-0 shadow-[2px_2px_0px_#000] transition"
                 />
               </div>
 
@@ -187,7 +187,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   onChange={(url) => setAvatarPreview(url)}
                 />
                 <input type="hidden" name="avatar" value={avatarPreview} />
-                <p className="text-[11px] text-theme-text-muted mt-1">
+                <p className="text-[11px] font-medium text-neutral-600 mt-1">
                   Upload directly or provide an external image URL.
                 </p>
               </div>
@@ -195,7 +195,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               <div>
                 <label
                   htmlFor="bio"
-                  className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1.5"
+                  className="block text-xs font-black uppercase tracking-wider text-black mb-1.5"
                 >
                   Short Bio
                 </label>
@@ -206,7 +206,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   maxLength={300}
                   defaultValue={initialData.bio}
                   placeholder="Designer & software engineer crafting thoughtful digital products."
-                  className="w-full rounded-lg border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground transition resize-none"
+                  className="w-full border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium text-black placeholder:text-neutral-400 focus:outline-none focus:ring-0 shadow-[2px_2px_0px_#000] transition resize-none"
                 />
               </div>
             </div>
@@ -214,10 +214,10 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
         </div>
 
         {/* Section 2: URL & SEO */}
-        <div className="rounded-xl border border-border bg-background p-6 space-y-5">
-          <div className="border-b border-border pb-3">
-            <h3 className="font-semibold text-foreground text-sm">URL Slug & SEO</h3>
-            <p className="text-xs text-theme-text-muted mt-0.5">
+        <div className="border-3 border-black bg-white p-6 shadow-[5px_5px_0px_#000] space-y-5">
+          <div className="border-b-2 border-black pb-3">
+            <h3 className="font-black text-sm uppercase tracking-wide text-black">URL Slug &amp; SEO</h3>
+            <p className="text-xs font-medium text-neutral-600 mt-0.5">
               Choose your personal URL and customize how your site appears in Google searches and social media.
             </p>
           </div>
@@ -225,12 +225,12 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
           <div>
             <label
               htmlFor="username"
-              className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1.5"
+              className="block text-xs font-black uppercase tracking-wider text-black mb-1.5"
             >
               Username (URL slug)
             </label>
-            <div className="flex items-center rounded-lg border border-border bg-background px-3 focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground transition">
-              <span className="text-xs text-theme-text-muted font-mono select-none">
+            <div className="flex items-center border-2 border-black bg-white px-3 shadow-[2px_2px_0px_#000]">
+              <span className="text-xs font-mono font-bold text-neutral-500 select-none">
                 linkdeck.dev/
               </span>
               <input
@@ -241,10 +241,10 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                 defaultValue={initialData.username}
                 onChange={(e) => setCurrentUsername(e.target.value.toLowerCase())}
                 placeholder="username"
-                className="w-full bg-transparent py-2 pl-1 pr-2 text-sm font-mono text-foreground focus:outline-none"
+                className="w-full bg-transparent py-2.5 pl-1 pr-2 text-sm font-mono font-bold text-black focus:outline-none"
               />
             </div>
-            <p className="text-[11px] text-theme-text-muted mt-1">
+            <p className="text-[11px] font-medium text-neutral-600 mt-1">
               3–30 lowercase letters, numbers, hyphens, and underscores. Cannot be a reserved name.
             </p>
           </div>
@@ -252,7 +252,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
           <div>
             <label
               htmlFor="title"
-              className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1.5"
+              className="block text-xs font-black uppercase tracking-wider text-black mb-1.5"
             >
               Browser Page Title
             </label>
@@ -262,14 +262,14 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               type="text"
               defaultValue={initialData.title}
               placeholder="Alex Rivera — Designer & Developer"
-              className="w-full rounded-lg border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground transition"
+              className="w-full border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium text-black placeholder:text-neutral-400 focus:outline-none focus:ring-0 shadow-[2px_2px_0px_#000] transition"
             />
           </div>
 
           <div>
             <label
               htmlFor="seoDescription"
-              className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1.5"
+              className="block text-xs font-black uppercase tracking-wider text-black mb-1.5"
             >
               Meta Description (for search engines and social cards)
             </label>
@@ -280,7 +280,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               maxLength={200}
               defaultValue={initialData.seoDescription}
               placeholder="Explore projects, articles, and links by Alex Rivera."
-              className="w-full rounded-lg border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground transition resize-none"
+              className="w-full border-2 border-black bg-white px-3.5 py-2.5 text-sm font-medium text-black placeholder:text-neutral-400 focus:outline-none focus:ring-0 shadow-[2px_2px_0px_#000] transition resize-none"
             />
           </div>
         </div>
@@ -293,7 +293,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-xs font-semibold text-background hover:opacity-90 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 border-2 border-black bg-[#FFE600] px-6 py-3 text-xs font-black uppercase tracking-wider text-black shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-50 transition-all duration-140 cursor-pointer"
           >
             {isPending ? (
               <>
@@ -302,7 +302,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               </>
             ) : (
               <>
-                <Save className="h-4 w-4" />
+                <Save className="h-4 w-4 stroke-[2.5]" />
                 <span>Save Profile Changes</span>
               </>
             )}

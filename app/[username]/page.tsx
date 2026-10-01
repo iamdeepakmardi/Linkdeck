@@ -88,21 +88,27 @@ export default async function PublicPage({ params }: PublicPageProps) {
 
   if (!page.published) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center bg-[#070709] text-white">
-        <div className="mx-auto max-w-sm rounded-3xl border border-white/10 bg-[#0e0e13] p-8 shadow-xl">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10">
-            <Lock className="h-5 w-5 text-neutral-400" />
+      <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center bg-[#FAF8F5] text-black">
+        <div className="mx-auto max-w-md w-full border-4 border-black bg-white p-8 shadow-[8px_8px_0px_#000]">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border-2 border-black bg-[#FFE600] shadow-[3px_3px_0px_#000]">
+            <Lock className="h-6 w-6 text-black stroke-[2.5]" />
           </div>
-          <h1 className="text-xl font-bold text-white">Draft Page</h1>
-          <p className="mt-2 text-sm text-neutral-400">
-            @{normalizedUsername} has not published their page yet. Check back soon!
+          <span className="border border-black bg-black text-white px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider">
+            Private Draft Mode
+          </span>
+          <h1 className="mt-3 text-2xl font-black uppercase tracking-tight text-black">
+            @{normalizedUsername}
+          </h1>
+          <p className="mt-2 text-sm font-medium text-neutral-700">
+            This Linkdeck has not been published to the edge network yet. Check back soon!
           </p>
-          <div className="mt-6 border-t border-white/10 pt-4">
+          <div className="mt-6 border-t-2 border-black pt-6">
             <Link
               href="/"
-              className="text-xs font-semibold text-purple-400 hover:text-purple-300 transition"
+              className="inline-flex items-center gap-2 border-2 border-black bg-[#A6FAE2] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all duration-140"
             >
-              Create your own Linkdeck →
+              <span>Create your own Linkdeck</span>
+              <span className="font-mono">→</span>
             </Link>
           </div>
         </div>
