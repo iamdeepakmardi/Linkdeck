@@ -102,30 +102,31 @@ function LinkButtonRenderer({
 
   const contentElement = (
     <div
-      className={`group w-full rounded-[var(--radius,12px)] border p-4 transition-all duration-120 ${
+      className={`group w-full py-[18px] px-5 rounded-[var(--radius,12px)] border bg-transparent transition-all duration-140 ease-out flex items-center justify-between gap-4 text-left ${
         settings.highlight
-          ? "border-theme-text bg-theme-bg shadow-sm"
-          : "border-theme-border bg-theme-bg hover:border-theme-text"
+          ? "border-theme-text"
+          : "border-theme-border hover:border-theme-text/40"
       }`}
     >
-      <div className="flex items-center justify-between gap-3">
+      {/* Left Icon (16px, muted -> accent on hover) + Label Block */}
+      <div className="flex items-start gap-3.5 min-w-0 flex-1">
+        <Link2 className="h-4 w-4 shrink-0 text-theme-text-muted transition-colors duration-140 ease-out group-hover:text-theme-accent mt-0.5" />
         <div className="flex flex-col min-w-0">
-          <span className="font-medium text-[15px] leading-snug text-theme-text truncate">
+          <span className="font-medium text-base leading-snug text-theme-text truncate text-left">
             {sanitizePlainText(content.title) || "Link Title"}
           </span>
           {content.description && (
-            <span className="text-xs text-theme-text-muted mt-0.5 truncate">
+            <span className="text-sm text-theme-text-muted mt-1 text-left line-clamp-2 leading-relaxed">
               {sanitizePlainText(content.description)}
             </span>
           )}
         </div>
-
-        {settings.showChevron ? (
-          <ChevronRight className="h-4 w-4 shrink-0 text-theme-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-theme-text" />
-        ) : (
-          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-theme-text-muted opacity-0 group-hover:opacity-100 transition-opacity" />
-        )}
       </div>
+
+      {/* Trailing Chevron (14px, muted, translates +2px on hover) */}
+      {settings.showChevron && (
+        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-theme-text-muted transition-transform duration-140 ease-out group-hover:translate-x-0.5 group-hover:text-theme-text" />
+      )}
     </div>
   );
 
@@ -138,7 +139,7 @@ function LinkButtonRenderer({
       href={safeHref}
       target={target}
       rel={rel}
-      className="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-text focus-visible:ring-offset-2 rounded-[var(--radius,12px)]"
+      className="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-offset-2 rounded-[var(--radius,12px)]"
     >
       {contentElement}
     </a>
