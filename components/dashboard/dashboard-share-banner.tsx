@@ -11,7 +11,6 @@ interface DashboardShareBannerProps {
 
 export function DashboardShareBanner({ username, isPublished }: DashboardShareBannerProps) {
   const [copied, setCopied] = useState(false);
-  const [showQR, setShowQR] = useState(false);
 
   const publicUrl = typeof window !== "undefined"
     ? `${window.location.origin}/${username}`
@@ -23,9 +22,9 @@ export function DashboardShareBanner({ username, isPublished }: DashboardShareBa
       setCopied(true);
       confetti({
         particleCount: 40,
-        spread: 60,
+        spread: 65,
         origin: { y: 0.25, x: 0.5 },
-        colors: ["#a855f7", "#ec4899", "#10b981", "#38bdf8"],
+        colors: ["#FFE600", "#A6FAE2", "#7DD3FC", "#FF6B8B", "#000000"],
       });
       setTimeout(() => setCopied(false), 2500);
     } catch (e) {
@@ -34,49 +33,49 @@ export function DashboardShareBanner({ username, isPublished }: DashboardShareBa
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-purple-500/20 bg-gradient-to-r from-purple-950/40 via-indigo-950/20 to-purple-950/30 p-5 backdrop-blur-md shadow-[0_0_30px_-10px_rgba(168,85,247,0.15)]">
-      {/* Ambient background light */}
-      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-purple-500/10 blur-2xl" />
-
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-300">
-            <Sparkles className="h-5 w-5 animate-pulse" />
+    <div className="rounded-2xl border-3 border-black bg-[#FFE600] p-5 sm:p-6 shadow-[5px_5px_0px_0px_#000000] text-black">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000000]">
+            <Sparkles className="h-5 w-5 stroke-[2.5]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-white">Your Linkdeck is LIVE</span>
+              <span className="text-sm font-black uppercase text-black">
+                Your Public Linkdeck
+              </span>
               {isPublished ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Deployed Globally
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#A6FAE2] border-2 border-black px-2 py-0.5 text-[10px] font-mono font-black uppercase text-black shadow-[1.5px_1.5px_0px_0px_#000000]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] border border-black animate-pulse" />
+                  LIVE ON EDGE
                 </span>
               ) : (
-                <span className="rounded-full bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 text-[10px] font-mono text-amber-300">
-                  Draft
+                <span className="rounded-md bg-white border-2 border-black px-2 py-0.5 text-[10px] font-mono font-black uppercase text-black shadow-[1.5px_1.5px_0px_0px_#000000]">
+                  DRAFT MODE
                 </span>
               )}
             </div>
-            <p className="text-xs text-neutral-300 font-mono mt-0.5 break-all">
+            <p className="text-xs font-mono font-bold text-black/80 mt-1 break-all">
               {publicUrl}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
+            type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white px-3.5 py-2 text-xs font-medium shadow-md shadow-purple-600/30 transition transform active:scale-95"
+            className="flex items-center gap-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF8F5] text-black px-4 py-2 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:translate-x-[2px] active:translate-y-[2px] transition-all duration-140 cursor-pointer"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-white" />
-                <span>Copied to Clipboard!</span>
+                <Check className="h-3.5 w-3.5 stroke-[3] text-black" />
+                <span>Copied!</span>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                <span>Copy Link</span>
+                <span>Copy URL</span>
               </>
             )}
           </button>
@@ -85,10 +84,10 @@ export function DashboardShareBanner({ username, isPublished }: DashboardShareBa
             href={`/${username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white px-3 py-2 text-xs font-medium transition"
+            className="flex items-center gap-1.5 rounded-xl border-2 border-black bg-black text-white hover:bg-neutral-800 px-4 py-2 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:translate-x-[2px] active:translate-y-[2px] transition-all duration-140"
           >
-            <span>Visit</span>
-            <ExternalLink className="h-3.5 w-3.5 text-neutral-400" />
+            <span>Visit Live</span>
+            <ExternalLink className="h-3.5 w-3.5 stroke-[2.5]" />
           </a>
         </div>
       </div>

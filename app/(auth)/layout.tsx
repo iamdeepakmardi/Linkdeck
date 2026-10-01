@@ -1,4 +1,6 @@
 import React from "react";
+import Link from "next/link";
+import { CheckCircle2, ShieldCheck, Sparkles, Zap } from "lucide-react";
 
 export default function AuthLayout({
   children,
@@ -6,34 +8,88 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen w-full bg-[#070709] text-foreground selection:bg-purple-500 selection:text-white noise-bg">
-      {/* Subtle top spotlight */}
-      <div className="pointer-events-none fixed top-0 left-1/4 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-b from-purple-900/15 to-transparent blur-3xl z-0" />
-
-      {/* Left Pane (Form: ~45-50%, max 480px content, vertically centered) */}
-      <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12 lg:px-16 relative z-10">
-        <div className="mx-auto w-full max-w-[440px]">
+    <main className="flex min-h-screen w-full bg-[#FAF8F5] text-black font-sans neo-grid selection:bg-[#FFE600] selection:text-black">
+      {/* Left Pane: Form Container */}
+      <div className="flex flex-1 flex-col justify-center px-4 py-10 sm:px-8 lg:px-12 relative z-10">
+        <div className="mx-auto w-full max-w-[460px]">
           {children}
         </div>
       </div>
 
-      {/* Right Pane (Hidden below 1024px: blurred live preview with overlay) */}
-      <div className="hidden lg:relative lg:flex lg:w-1/2 overflow-hidden border-l border-white/10 bg-[#0a0a0f] items-center justify-center select-none pointer-events-none">
-        {/* Scaled & blurred live preview */}
-        <div className="relative h-full w-full opacity-40 blur-[2px] transition-opacity">
-          <iframe
-            src="/deepakmardi22"
-            title="Linkdeck live preview background"
-            tabIndex={-1}
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full border-0"
-          />
+      {/* Right Pane: Production Neo-Brutalist Feature Showcase (No dummy iframes) */}
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between border-l-3 border-black bg-[#FFE600] p-12 relative overflow-hidden select-none">
+        {/* Top Header Pill */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-white px-3.5 py-1.5 text-xs font-mono font-black uppercase text-black shadow-[2px_2px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140"
+          >
+            <span>← Back to Linkdeck.app</span>
+          </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-black bg-[#A6FAE2] px-3 py-1 text-xs font-mono font-black uppercase text-black shadow-[2px_2px_0px_0px_#000000]">
+            <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Edge Native v2.5</span>
+          </span>
         </div>
 
-        {/* Editorial overlay badge at bottom-left */}
-        <div className="absolute bottom-8 left-8 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-[#0e0e13]/90 px-3.5 py-1.5 backdrop-blur-md text-xs font-mono text-neutral-300 shadow-xl">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>linkdeck.app/deepakmardi22 — live on edge</span>
+        {/* Center Showcase Card */}
+        <div className="my-auto max-w-lg space-y-6">
+          <div className="rounded-3xl border-3 border-black bg-white p-8 shadow-[8px_8px_0px_0px_#000000] space-y-5">
+            <span className="inline-block rounded-md border-2 border-black bg-[#7DD3FC] px-2.5 py-0.5 text-xs font-mono font-black uppercase text-black shadow-[1.5px_1.5px_0px_0px_#000000]">
+              WHY CREATORS SWITCH
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight leading-snug">
+              Start with a link.
+              <br />
+              Leave with a high-converting website.
+            </h2>
+            <p className="text-sm font-medium text-black/80 leading-relaxed">
+              Linkdeck gives creators, developers, and designers modular bento widgets without ads, tracking pixels, or single-column limitations.
+            </p>
+
+            <div className="space-y-3 pt-2 border-t-2 border-black/10">
+              <div className="flex items-start gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-black bg-[#A6FAE2] text-black">
+                  <Zap className="h-3.5 w-3.5 stroke-[3]" />
+                </span>
+                <div>
+                  <div className="text-xs font-black uppercase text-black">Sub-8ms Edge Response</div>
+                  <div className="text-xs font-medium text-black/70">Compiled to lightweight V8 isolates in 300+ cities globally.</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-black bg-[#FF6B8B] text-black">
+                  <ShieldCheck className="h-3.5 w-3.5 stroke-[3]" />
+                </span>
+                <div>
+                  <div className="text-xs font-black uppercase text-black">Zero Tracking Cookies</div>
+                  <div className="text-xs font-medium text-black/70">Cryptographic daily hashes protect visitor privacy and honor DNT.</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-black bg-[#C4B5FD] text-black">
+                  <CheckCircle2 className="h-3.5 w-3.5 stroke-[3]" />
+                </span>
+                <div>
+                  <div className="text-xs font-black uppercase text-black">15 Modular Widgets</div>
+                  <div className="text-xs font-medium text-black/70">Embed audio, project cards, galleries, custom forms, and tip jars.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Status Sticker */}
+        <div className="flex items-center justify-between rounded-xl border-2 border-black bg-white p-3.5 shadow-[3px_3px_0px_0px_#000000]">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#10B981] border border-black animate-pulse" />
+            <span className="text-xs font-mono font-black uppercase text-black">
+              Cloudflare Edge Active · 300+ PoPs
+            </span>
+          </div>
+          <span className="text-xs font-bold text-black/70">100% Uptime</span>
         </div>
       </div>
     </main>

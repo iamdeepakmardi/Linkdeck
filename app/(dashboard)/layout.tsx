@@ -26,10 +26,7 @@ export default async function DashboardLayout({
   const username = userPage?.username || dbUser.email.split("@")[0];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#070709] text-foreground selection:bg-purple-500 selection:text-white noise-bg">
-      {/* Sleek Ambient Spotlight Gradient at Top */}
-      <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-gradient-to-b from-purple-900/15 via-indigo-900/10 to-transparent blur-3xl z-0" />
-
+    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-black font-sans neo-grid selection:bg-[#FFE600] selection:text-black">
       {/* Dashboard Top Navigation */}
       <DashboardHeader
         username={username}
