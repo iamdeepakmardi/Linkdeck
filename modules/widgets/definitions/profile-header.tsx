@@ -123,12 +123,12 @@ function ProfileHeaderRenderer({
         />
       ) : null}
 
-      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-theme-text">
+      <h2 className="text-[32px] leading-[40px] tracking-[-0.02em] font-normal font-display text-theme-text">
         {sanitizePlainText(content.name) || "Your Name"}
       </h2>
 
       {content.bio && (
-        <p className="mt-2 text-sm leading-relaxed text-theme-text-muted max-w-lg">
+        <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-theme-text-muted max-w-lg">
           {sanitizePlainText(content.bio)}
         </p>
       )}
