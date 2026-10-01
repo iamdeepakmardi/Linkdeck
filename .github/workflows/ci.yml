@@ -11,11 +11,11 @@ jobs:
     name: Verify & Test
     runs-on: ubuntu-latest
     env:
-      # Build-time public vars — not secret, can be placeholders in CI
+      # Build-time public vars — not secret, placeholders are fine for CI build/test
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_placeholder000000000000000000000000' }}
       NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL || 'http://localhost:3000' }}
-      # Runtime-only secrets — only used by wrangler deploy, not next build
+      # Runtime-only — not used by next build, only needed at wrangler deploy time
       DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/postgres' }}
     steps:
       - name: Checkout Code
@@ -44,35 +44,27 @@ jobs:
       - name: Confirm worker.js exists
         run: ls -lh .open-next/worker.js
 
-  deploy:
-    name: Deploy to Cloudflare Workers (preview)
-    needs: verify
-    # Only run deploy on main pushes AND when the Cloudflare token secret is configured.
-    # Without CLOUDFLARE_API_TOKEN the job fails with a non-interactive auth error.
-    # Set this secret in repo Settings → Secrets → Actions to enable auto-deploy.
-    if: |
-      github.ref == 'refs/heads/main' &&
-      github.event_name == 'push' &&
-      secrets.CLOUDFLARE_API_TOKEN != ''
-    runs-on: ubuntu-latest
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_placeholder000000000000000000000000' }}
-      NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL || 'http://localhost:3000' }}
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.0
-
-      - name: Install Dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Deploy Worker
-        run: bun run deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  # Deploy job is a separate manual step.
+  # Requires CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID to be set in
+  # repo Settings → Secrets → Actions before this job will succeed.
+  # To enable: add those secrets and uncomment the job below.
+  #
+  # deploy:
+  #   name: Deploy to Cloudflare Workers (preview)
+  #   needs: verify
+  #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  #   runs-on: ubuntu-latest
+  #   env:
+  #     NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+  #     NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+  #     NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: oven-sh/setup-bun@v2
+  #       with:
+  #         bun-version: 1.4.0
+  #     - run: bun install --frozen-lockfile
+  #     - run: bun run deploy
+  #       env:
+  #         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  #         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
