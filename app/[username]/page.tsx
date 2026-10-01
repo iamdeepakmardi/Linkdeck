@@ -114,12 +114,12 @@ export default async function PublicPage({ params }: PublicPageProps) {
     <main
       data-theme={page.theme || "clean"}
       style={resolveTheme(page.theme, (page.customization as any) || undefined)}
-      className="min-h-screen bg-theme-bg text-theme-text px-4 py-12 transition-colors selection:bg-theme-text selection:text-theme-bg"
+      className="min-h-screen bg-theme-bg text-theme-text px-4 py-12 transition-colors selection:bg-theme-text selection:text-theme-bg noise-bg"
     >
       <AnalyticsBeacon pageId={page.id} />
       <div className="mx-auto w-full max-w-[var(--max-width,640px)] flex flex-col items-center">
         {/* Render widgets in configured order */}
-        <div className="w-full flex flex-col gap-[var(--space-widget,16px)]">
+        <div className="w-full flex flex-col gap-8">
           {page.widgets.length === 0 ? (
             <div className="rounded-xl border border-theme-border bg-theme-bg-subtle p-8 text-center text-xs text-theme-text-muted">
               No content published yet.
@@ -159,9 +159,9 @@ export default async function PublicPage({ params }: PublicPageProps) {
         <footer className="mt-16 text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-theme-text-muted hover:text-theme-text transition"
+            className="inline-flex items-center gap-1.5 text-xs text-theme-text-muted hover:text-theme-text transition-colors duration-140 ease-out"
           >
-            <span className="font-semibold">Linkdeck</span>
+            <span className="font-medium tracking-tight">Linkdeck</span>
           </Link>
         </footer>
       </div>
