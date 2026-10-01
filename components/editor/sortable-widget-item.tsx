@@ -94,7 +94,7 @@ export function SortableWidgetItem({
       onMouseLeave={() => setIsHovered(false)}
       className={`group relative transition-all duration-140 ease-out cursor-pointer rounded-[var(--radius,12px)] ${selectionClass}`}
     >
-      {/* Sleek Floating Reorder & Action Header */}
+      {/* Floating Reorder & Action Toolbar — always dark neutral, never inherits theme CSS vars */}
       <div
         className={`flex items-center justify-between px-2.5 py-1 mb-1.5 rounded-lg text-xs transition-all duration-140 ${
           isSelected || isHovered
@@ -109,7 +109,7 @@ export function SortableWidgetItem({
             ? "bg-[#0A0A0F]/95 text-[#00F0FF] border border-[#00F0FF]/40 font-mono shadow-xs"
             : isGlass
             ? "bg-black/50 backdrop-blur-md text-white border border-white/20 shadow-xs"
-            : "bg-background/90 backdrop-blur-md text-foreground border border-border shadow-xs"
+            : "bg-zinc-900/95 backdrop-blur-sm text-white border border-white/10 shadow-lg"
         }`}
       >
         {/* Left: Drag Handle & Widget Name */}

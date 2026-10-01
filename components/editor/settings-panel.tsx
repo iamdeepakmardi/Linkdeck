@@ -27,14 +27,14 @@ export function SettingsPanel({
 
   if (!widget) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-background text-foreground">
-        <div className="h-12 w-12 rounded-2xl bg-muted/50 border border-border flex items-center justify-center text-foreground mb-3">
+      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-white text-black">
+        <div className="h-12 w-12 rounded-2xl bg-[#FAF8F5] border-2 border-black flex items-center justify-center text-black mb-3 shadow-[2px_2px_0px_0px_#000]">
           <Sliders className="h-5 w-5 stroke-[1.75]" />
         </div>
-        <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+        <h4 className="text-xs font-mono font-black uppercase tracking-wider text-black">
           No Widget Selected
         </h4>
-        <p className="text-xs text-theme-text-muted mt-1.5 max-w-[220px] leading-relaxed">
+        <p className="text-xs text-black/50 mt-1.5 max-w-[220px] leading-relaxed">
           Click any block on the canvas to configure its content, layout settings, and visibility.
         </p>
       </div>
@@ -44,7 +44,7 @@ export function SettingsPanel({
   const def = getWidgetDefinition(widget.type);
   if (!def) {
     return (
-      <div className="p-6 text-xs font-mono text-theme-text-muted bg-background">
+      <div className="p-6 text-xs font-mono font-black text-black/40 bg-white">
         Unknown widget definition ({widget.type})
       </div>
     );
@@ -53,39 +53,38 @@ export function SettingsPanel({
   const EditorComponent = def.Editor;
 
   return (
-    <div className="flex h-full flex-col bg-background text-foreground">
-      {/* Header with Widget Name & Save Status Pill */}
-      <div className="flex items-center justify-between p-4 border-b border-border bg-muted/10">
+    <div className="flex h-full flex-col bg-white text-black">
+      {/* Header: Widget Name + Save Status */}
+      <div className="flex items-center justify-between p-4 border-b-2 border-black bg-[#FAF8F5]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-8 w-8 rounded-xl bg-muted/60 border border-border flex items-center justify-center shrink-0">
-            <def.icon className="h-4 w-4 text-foreground stroke-[2]" />
+          <div className="h-8 w-8 rounded-xl bg-[#FFE600] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_0px_#000]">
+            <def.icon className="h-4 w-4 text-black stroke-[2]" />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs font-bold text-foreground truncate tracking-tight">
+            <span className="text-xs font-black text-black truncate tracking-tight">
               {def.name}
             </span>
-            <span className="text-[10px] font-mono text-theme-text-muted uppercase">
+            <span className="text-[10px] font-mono text-black/40 uppercase">
               {def.category}
             </span>
           </div>
         </div>
 
-        {/* Right-Aligned Save Status Pill */}
         <div className="flex items-center shrink-0">
           {saveStatus === "saving" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-black bg-amber-100 text-amber-700 border-2 border-black shadow-[1.5px_1.5px_0px_0px_#000]">
               <Loader2 className="h-3 w-3 animate-spin" />
               Saving
             </span>
           )}
           {saveStatus === "saved" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-black bg-[#A6FAE2] text-black border-2 border-black shadow-[1.5px_1.5px_0px_0px_#000]">
               <Check className="h-3 w-3" />
               Saved
             </span>
           )}
           {saveStatus === "error" && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-black bg-[#FF6B8B] text-black border-2 border-black shadow-[1.5px_1.5px_0px_0px_#000]">
               <XCircle className="h-3 w-3" />
               Error
             </span>
@@ -93,16 +92,16 @@ export function SettingsPanel({
         </div>
       </div>
 
-      {/* Collapsible Sections Accordion in Clean Cards */}
+      {/* Collapsible Sections */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {/* Section 1: Content (Open by default) */}
-        <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
+        {/* Section 1: Content */}
+        <div className="border-2 border-black rounded-2xl overflow-hidden bg-white shadow-[3px_3px_0px_0px_#000]">
           <button
             type="button"
             onClick={() => setContentOpen(!contentOpen)}
-            className="w-full flex items-center justify-between p-3.5 text-left bg-muted/20 border-b border-border/60 hover:bg-muted/40 transition-colors duration-140 cursor-pointer"
+            className="w-full flex items-center justify-between p-3.5 text-left bg-[#FAF8F5] border-b-2 border-black hover:bg-[#FFE600] transition-colors duration-140 cursor-pointer"
           >
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+            <span className="text-xs font-mono font-black uppercase tracking-wider text-black">
               Content Settings
             </span>
             <ChevronDown
@@ -128,13 +127,13 @@ export function SettingsPanel({
         </div>
 
         {/* Section 2: Style & Appearance */}
-        <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
+        <div className="border-2 border-black rounded-2xl overflow-hidden bg-white shadow-[3px_3px_0px_0px_#000]">
           <button
             type="button"
             onClick={() => setAppearanceOpen(!appearanceOpen)}
-            className="w-full flex items-center justify-between p-3.5 text-left bg-muted/20 border-b border-border/60 hover:bg-muted/40 transition-colors duration-140 cursor-pointer"
+            className="w-full flex items-center justify-between p-3.5 text-left bg-[#FAF8F5] border-b-2 border-black hover:bg-[#FFE600] transition-colors duration-140 cursor-pointer"
           >
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+            <span className="text-xs font-mono font-black uppercase tracking-wider text-black">
               Style &amp; Inheritance
             </span>
             <ChevronDown
@@ -144,20 +143,20 @@ export function SettingsPanel({
             />
           </button>
           {appearanceOpen && (
-            <div className="p-4 space-y-3 bg-background">
+            <div className="p-4 space-y-3 bg-white">
               <div>
-                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-theme-text-muted mb-1.5">
+                <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-black/50 mb-1.5">
                   Category
                 </label>
-                <div className="text-xs font-mono font-medium text-foreground px-3 py-2 rounded-xl border border-border bg-muted/30 capitalize">
+                <div className="text-xs font-mono font-black text-black px-3 py-2 rounded-xl border-2 border-black/15 bg-[#FAF8F5] capitalize">
                   {def.category}
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-theme-text-muted mb-1.5">
+                <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-black/50 mb-1.5">
                   Theme Adaptivity
                 </label>
-                <p className="text-xs text-theme-text-muted leading-relaxed bg-muted/30 p-3 rounded-xl border border-border">
+                <p className="text-xs text-black/50 leading-relaxed bg-[#FAF8F5] p-3 rounded-xl border-2 border-black/15">
                   This widget automatically adapts its typography, corner radius, borders, and colors to your active page theme.
                 </p>
               </div>
@@ -165,14 +164,14 @@ export function SettingsPanel({
           )}
         </div>
 
-        {/* Section 3: Visibility & Actions */}
-        <div className="border border-border rounded-2xl overflow-hidden bg-background shadow-xs">
+        {/* Section 3: Visibility */}
+        <div className="border-2 border-black rounded-2xl overflow-hidden bg-white shadow-[3px_3px_0px_0px_#000]">
           <button
             type="button"
             onClick={() => setVisibilityOpen(!visibilityOpen)}
-            className="w-full flex items-center justify-between p-3.5 text-left bg-muted/20 border-b border-border/60 hover:bg-muted/40 transition-colors duration-140 cursor-pointer"
+            className="w-full flex items-center justify-between p-3.5 text-left bg-[#FAF8F5] border-b-2 border-black hover:bg-[#FFE600] transition-colors duration-140 cursor-pointer"
           >
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+            <span className="text-xs font-mono font-black uppercase tracking-wider text-black">
               Visibility &amp; State
             </span>
             <ChevronDown
@@ -182,13 +181,13 @@ export function SettingsPanel({
             />
           </button>
           {visibilityOpen && (
-            <div className="p-4 space-y-3 bg-background">
+            <div className="p-4 space-y-3 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-semibold text-foreground">
+                  <div className="text-xs font-black text-black">
                     Visible on live page
                   </div>
-                  <div className="text-[11px] text-theme-text-muted mt-0.5">
+                  <div className="text-[11px] text-black/50 mt-0.5">
                     {widget.enabled ? "Visible to public visitors." : "Hidden from your published page."}
                   </div>
                 </div>
