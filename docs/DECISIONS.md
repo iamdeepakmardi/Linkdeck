@@ -208,4 +208,43 @@ Per Ground Rule 6 and Section 2.2:
 - **Halt and Report**: Execution on database-dependent features is blocked until a platform-level solution is adopted (e.g. Cloudflare Hyperdrive binding, Supabase HTTP client, or Prisma Accelerate).
 - **Update Tracking**: All database-dependent items in `FEATURES.md` are accurately flagged as blocked `[!]`.
 
+---
+
+## ADR-010: Next.js 16 Proxy Architecture (`proxy.ts` on Node.js Runtime)
+
+### Context
+Next.js 16 deprecated `middleware.ts` in favor of `proxy.ts` with an exported `proxy` function running on Node.js runtime. `@opennextjs/cloudflare` supports this via `nodejs_compat` compatibility flag in `wrangler.jsonc`.
+
+### Decision
+- Adopt **Option A**: Implement `proxy.ts` exporting `async function proxy(request: NextRequest)` in the workspace root.
+- The proxy strictly handles session cookie refresh via `@supabase/ssr` only. It performs **zero database or Prisma calls**.
+- All authorization decisions and user mutations remain in Server Components, Server Actions, and Route Handlers.
+
+### Consequences
+- Aligned with Next.js 16 conventions and modern OpenNext worker bundling.
+- Avoids deprecated middleware patterns while preserving edge session cookies.
+
+### Verification
+- `bun run build:worker` cleanly compiles `proxy.ts` into `.open-next/worker.js`.
+- Deployed preview verified to redirect unauthenticated `/dashboard` requests to `/login`.
+
+---
+
+## ADR-011: Cache Components Not Enabled
+
+### Context
+Next.js 16 introduces Cache Components (`cacheComponents`, `use cache`, and PPR). Linkdeck uses OpenNext with a dummy incremental cache (`incrementalCache: "dummy"`) that throws on any cache write or read. Furthermore, enabling Cache Components alters route segment export behavior.
+
+### Decision
+- Do not enable `cacheComponents: true` in `next.config.ts`.
+- Zero `'use cache'` directives are permitted in the codebase.
+- Rely strictly on HTTP edge response caching (`Cache-Control: public, s-maxage=300, stale-while-revalidate=3600`) and URL-scoped `caches.default.delete()` cache purges.
+
+### Consequences
+- Prevents runtime crashes from dummy cache adapter invocations.
+- Retains standard App Router segment exports (`export const dynamic = 'force-dynamic'`).
+
+### Verification
+- Static codebase scan confirms 0 occurrences of `'use cache'` and 0 calls to `revalidateTag`/`revalidatePath`.
+
 
