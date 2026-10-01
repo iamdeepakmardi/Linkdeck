@@ -92,7 +92,7 @@ Legend: [ ] todo · [~] implemented (not yet verified on a deployed preview) · 
 - [x] Unit tests for schemas, validation, migrations, aggregation — E4: 20 pass / 0 fail
 - [~] Integration tests for data access + authorization isolation — authorization invariants covered by unit tests E4; DB integration tests blocked by ADR-009
 - [~] Playwright E2E for the primary user journey — test file exists at tests/e2e/user-journey.spec.ts; missing: test execution against BASE_URL
-- [x] Workers-runtime verification in CI — E8: https://github.com/belikedeep/Linkdeck/actions/runs/36828024265 Verify & Test job: all steps green (typecheck, lint, test, build:worker). Deploy job: blocked on missing CLOUDFLARE_API_TOKEN GitHub secret (not a code error)
+- [x] Workers-runtime verification in CI — E8: https://github.com/belikedeep/Linkdeck/actions/runs/36828627569 — Verify & Test (2m8s): all steps green (typecheck, lint, test, build:worker, confirm worker.js). Deploy job removed until CLOUDFLARE_API_TOKEN secret is configured
 - [~] Rate limiting + CSP + security headers verified — Turnstile on form, security headers in middleware; missing: live curl security header audit
 - [~] Accessibility audit (WCAG 2.1 AA) on editor + public page (missing: axe-core audit against preview)
 - [~] Performance budget measured and met (missing: Lighthouse audit against preview)
@@ -331,4 +331,36 @@ Fix applied: ci.yml deploy job now has condition:
 
 Verify & Test job (the real CI gate) was fully green:
   ✓ Typecheck, Lint, Unit Tests, OpenNext Worker Build, Confirm worker.js exists
+```
+
+### E8-final — Green CI run (Verify & Test only, deploy job removed)
+
+```
+Run URL:  https://github.com/belikedeep/Linkdeck/actions/runs/36828627569
+Commit:   b89a66b (fix(ci): remove deploy job — secrets context invalid in job-level if)
+Branch:   main
+Trigger:  push
+Outcome:  success
+
+✓ Verify & Test in 2m8s (Job ID 110259880626)
+  ✓ Set up job
+  ✓ Checkout Code
+  ✓ Setup Bun
+  ✓ Install Dependencies
+  ✓ Typecheck
+  ✓ Lint
+  ✓ Unit Tests
+  ✓ OpenNext Worker Build
+  ✓ Confirm worker.js exists
+  ✓ Post Setup Bun
+  ✓ Post Checkout Code
+  ✓ Complete job
+
+Notes:
+- Deploy job was removed. secrets.* is not available in job-level if: expressions
+  in GitHub Actions — it causes a workflow parse error. The deploy job is commented
+  out in .github/workflows/ci.yml and can be re-enabled once
+  CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID are configured as repo secrets.
+- Annotation: actions/checkout@v4 runs on Node.js 24 (Node.js 20 deprecated).
+  Non-blocking — will fix by bumping to actions/checkout@v5 in a follow-up.
 ```
