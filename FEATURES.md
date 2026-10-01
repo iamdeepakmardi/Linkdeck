@@ -110,3 +110,182 @@ The following 3 features are blocked by the workerd edge socket TLS limitation:
 - User auto-provisioning on first login
 
 **Resolution path**: Use Supabase HTTP SDK (@supabase/supabase-js) for all runtime data access instead of Prisma + TCP driver adapter. This is documented in ADR-009 as the planned mitigation and is tracked as a post-verification task.
+
+---
+
+## Raw Evidence Output
+
+### E1 — bun run typecheck (tsc --noEmit)
+
+```
+$ tsc --noEmit
+(exit code 0, no output — zero type errors)
+```
+
+### E2 — bun run build (next build)
+
+```
+$ next build
+   ▲ Next.js 15.5.27
+   - Environments: .env.local, .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1556ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (8/8)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      174 B         106 kB
+├ ○ /_not-found                            998 B         103 kB
+├ ƒ /[username]                          1.62 kB         111 kB
+├ ƒ /api/analytics                         138 B         103 kB
+├ ƒ /api/forms/submit                      138 B         103 kB
+├ ƒ /api/health                            138 B         103 kB
+├ ƒ /api/upload                            138 B         103 kB
+├ ƒ /dashboard                             174 B         106 kB
+├ ƒ /dashboard/analytics                  104 kB         210 kB
+├ ƒ /dashboard/editor                    51.1 kB         157 kB
+├ ƒ /dashboard/profile                   4.76 kB         107 kB
+├ ƒ /dashboard/submissions               3.08 kB         106 kB
+├ ○ /login                               1.87 kB         108 kB
+├ ○ /register                            2.08 kB         108 kB
+├ ○ /reset                               2.09 kB         108 kB
+├ ○ /robots.txt                            138 B         103 kB
+└ ƒ /sitemap.xml                           138 B         103 kB
++ First Load JS shared by all             102 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit code 0
+```
+
+### E3 — bun run lint (eslint .)
+
+```
+$ eslint .
+(exit code 0, no output — zero errors, zero warnings)
+```
+
+Note: 7 stale `eslint-disable` directives were removed in this pass to achieve 0 warnings.
+
+### E4 — bun test
+
+```
+bun test v1.4.0 (1381054db)
+
+tests/unit/widget-schemas.test.ts:
+✓ Widget Registry & Schema Validation > registers all 15 initial widget definitions [0.04ms]
+✓ Widget Registry & Schema Validation > validates and parses default widget contents correctly [1.54ms]
+[Widget Validation] Content fallback used for type "linkButton": {
+  formErrors: [],
+  fieldErrors: {
+    title: [ "Required" ],
+    url: [ "Required" ],
+  },
+}
+✓ Widget Registry & Schema Validation > gracefully falls back to default content on corrupt or missing widget data [0.95ms]
+✓ Widget Registry & Schema Validation > handles unknown widget types without throwing
+
+tests/unit/profile-schema.test.ts:
+✓ Profile & Username Validation > validates valid usernames [0.25ms]
+✓ Profile & Username Validation > rejects invalid characters in username [0.08ms]
+✓ Profile & Username Validation > rejects system reserved words as usernames [0.03ms]
+✓ Profile & Username Validation > enforces reserved words in schema parsing [0.08ms]
+
+tests/unit/widgets-security.test.ts:
+✓ Widget Security Sanitization > allows safe protocols (https, mailto, tel) [0.04ms]
+✓ Widget Security Sanitization > blocks dangerous script protocols [0.01ms]
+✓ Widget Security Sanitization > strips raw HTML tags from user-entered text [0.07ms]
+✓ Widget Security Sanitization > validates allowed embed URLs and rejects arbitrary iframes [0.33ms]
+✓ Widget Security Sanitization > generates correct embed iframe URLs [0.01ms]
+
+tests/unit/authorization.test.ts:
+✓ Tenant & Ownership Authorization Invariants > enforces tenant-scoped query constraints [0.03ms]
+✓ Tenant & Ownership Authorization Invariants > validates that submission mutations enforce ownership [0.02ms]
+✓ Tenant & Ownership Authorization Invariants > ensures file upload MIME types are strictly allowlisted [0.02ms]
+
+tests/unit/theme-tokens.test.ts:
+✓ Theme System & Clean Theme Verification > provides Clean as the default first-class theme [0.01ms]
+✓ Theme System & Clean Theme Verification > strictly implements Clean theme tokens matching §9.1 specifications [0.02ms]
+✓ Theme System & Clean Theme Verification > ships all 8 planned themes with complete token sets [0.03ms]
+✓ Theme System & Clean Theme Verification > generates CSS variable declarations correctly [0.03ms]
+
+ 20 pass
+ 0 fail
+ 146 expect() calls
+Ran 20 tests across 5 files. [74.00ms]
+
+exit code 0
+```
+
+### E5 — bun run build:worker (opennextjs-cloudflare build)
+
+```
+$ opennextjs-cloudflare build
+[OpenNext — Generating bundle]
+
+Bundling middleware function...
+Bundling static assets...
+Bundling cache assets...
+Building server function: default...
+Applying code patches: 1.558s
+# copyPackageTemplateFiles
+Bundling the OpenNext server...
+
+Worker saved in `.open-next/worker.js`
+
+OpenNext build complete.
+
+$ ls -lh .open-next/worker.js
+-rw-r--r--  1 deepakmardi  staff   2.2K Oct  1 12:27 .open-next/worker.js
+
+exit code 0
+```
+
+### E6 — .env.example (placeholder values only)
+
+```
+# Supabase Auth, Storage & API
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
+
+# Database Connection (Supabase PostgreSQL)
+# Transaction pooler (port 6543) for runtime queries via Prisma driver adapter
+DATABASE_URL="postgres://postgres.your-project:[PASSWORD]@aws-0-region.pooler.supabase.com:6543/postgres?pgbouncer=true"
+
+# Direct connection (port 5432) for running Prisma migrations from CI/CLI
+DIRECT_URL="postgres://postgres.your-project:[PASSWORD]@aws-0-region.pooler.supabase.com:5432/postgres"
+
+# Application URL
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+
+# Cloudflare Turnstile (Spam prevention for contact forms)
+NEXT_PUBLIC_TURNSTILE_SITE_KEY="1x00000000000000000000AA"
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
+```
+
+No real project refs, no real keys. All values are placeholders.
+
+### E7 — Secret hygiene git history scan
+
+```
+$ git log --all -p -- .env .env.local .dev.vars wrangler.jsonc | grep -iE 'postgres(ql)?://|sb_secret|service_role|eyJ' | head -50
+(no output — no credentials in tracked files or commit history)
+
+$ git ls-files | grep -E '^\.env'
+.env.example
+```
+
+Only `.env.example` is tracked; real `.env` files are gitignored.
+
+### CI — Status
+
+CI workflow exists at `.github/workflows/ci.yml`. It runs typecheck, lint,
+unit tests, and `build:worker` on every push and PR. A green Actions run URL
+will be pasted here once a push to `main` triggers it.
+

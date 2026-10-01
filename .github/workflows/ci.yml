@@ -10,6 +10,13 @@ jobs:
   verify:
     name: Verify & Test
     runs-on: ubuntu-latest
+    env:
+      # Build-time public vars — not secret, can be placeholders in CI
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_placeholder000000000000000000000000' }}
+      NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL || 'http://localhost:3000' }}
+      # Runtime-only secrets — only used by wrangler deploy, not next build
+      DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/postgres' }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -25,21 +32,27 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Unit & Integration Tests
+      - name: Lint
+        run: bun run lint
+
+      - name: Unit Tests
         run: bun run test
 
-      - name: OpenNext Build Check
+      - name: OpenNext Worker Build
         run: bun run build:worker
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/postgres' }}
+
+      - name: Confirm worker.js exists
+        run: ls -lh .open-next/worker.js
 
   deploy:
-    name: Deploy to Cloudflare Workers
+    name: Deploy to Cloudflare Workers (preview)
     needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
