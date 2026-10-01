@@ -232,6 +232,160 @@ export const SHIPPED_THEMES: Record<string, ThemeDefinition> = {
       noiseOpacity: 0,
     },
   },
+
+  // 9. Glassmorphism
+  glassmorphism: {
+    id: "glassmorphism",
+    name: "Glassmorphism",
+    description: "Translucent frosted cards, 20px blur, vivid ambient gradient backdrop.",
+    tokens: {
+      bg: "rgba(15, 23, 42, 0.88)",
+      bgSubtle: "rgba(255, 255, 255, 0.12)",
+      text: "#ffffff",
+      textMuted: "rgba(255, 255, 255, 0.7)",
+      accent: "#7dd3fc",
+      border: "rgba(255, 255, 255, 0.25)",
+      radius: "16px",
+      spaceWidget: "20px",
+      maxWidth: "640px",
+      fontSans: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontDisplay: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.015,
+    },
+  },
+
+  // 10. Neumorphism
+  neumorphism: {
+    id: "neumorphism",
+    name: "Neumorphism",
+    description: "Soft extruded tactile surfaces, inverted pressed states, WCAG accessible.",
+    tokens: {
+      bg: "#e2e8f0",
+      bgSubtle: "#e2e8f0",
+      text: "#111827",
+      textMuted: "#4b5563",
+      accent: "#2563eb",
+      border: "transparent",
+      radius: "16px",
+      spaceWidget: "20px",
+      maxWidth: "640px",
+      fontSans: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontDisplay: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.01,
+    },
+  },
+
+  // 11. Claymorphism
+  claymorphism: {
+    id: "claymorphism",
+    name: "Claymorphism",
+    description: "Puffy 3D tactile clay, bulbous pill shapes, bright mint and coral candy pastels.",
+    tokens: {
+      bg: "#f0fdf4",
+      bgSubtle: "#a6fae2",
+      text: "#0f172a",
+      textMuted: "#475569",
+      accent: "#ff8e72",
+      border: "rgba(0, 0, 0, 0.08)",
+      radius: "28px",
+      spaceWidget: "24px",
+      maxWidth: "640px",
+      fontSans: 'ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontDisplay: 'ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.02,
+    },
+  },
+
+  // 12. Swiss / International
+  swiss: {
+    id: "swiss",
+    name: "Swiss Grid",
+    description: "Strict 12-column grid, Helvetica hierarchy, zero radius, Swiss Red accent.",
+    tokens: {
+      bg: "#ffffff",
+      bgSubtle: "#f8f8f8",
+      text: "#000000",
+      textMuted: "#666666",
+      accent: "#e30613",
+      border: "#000000",
+      radius: "0px",
+      spaceWidget: "16px",
+      maxWidth: "640px",
+      fontSans: 'Helvetica Neue, Arial, Inter, sans-serif',
+      fontDisplay: 'Helvetica Neue, Arial, Inter, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0,
+    },
+  },
+
+  // 13. Cyberpunk
+  cyberpunk: {
+    id: "cyberpunk",
+    name: "Cyberpunk Neon",
+    description: "Deep black, electric cyan and magenta laser glow, monospace HUD telemetry.",
+    tokens: {
+      bg: "#0a0a0f",
+      bgSubtle: "#12121e",
+      text: "#00f0ff",
+      textMuted: "#8e8ea0",
+      accent: "#ff007f",
+      border: "#00f0ff",
+      radius: "4px",
+      spaceWidget: "18px",
+      maxWidth: "640px",
+      fontSans: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      fontDisplay: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      fontMono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+      noiseOpacity: 0,
+    },
+  },
+
+  // 14. Paper / Stationery
+  paper: {
+    id: "paper",
+    name: "Stationery Paper",
+    tagline: "Notebook, post-it, index card.",
+    tokens: {
+      bg: "#fefaf0",
+      bgSubtle: "#fff785",
+      text: "#1c1917",
+      textMuted: "#78716c",
+      accent: "#b45309",
+      border: "#e7e5e4",
+      radius: "4px",
+      spaceWidget: "20px",
+      maxWidth: "640px",
+      fontSans: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontDisplay: 'var(--font-display, "Instrument Serif", Georgia, serif)',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.04,
+    },
+  } as any,
+
+  // 15. Kinetic
+  kinetic: {
+    id: "kinetic",
+    name: "Kinetic Motion",
+    description: "Living UI with perpetual subtle drift, breathing glow ring, active pulses.",
+    tokens: {
+      bg: "#121214",
+      bgSubtle: "#1a1a1f",
+      text: "#f4f4f6",
+      textMuted: "#a1a1aa",
+      accent: "#ffe600",
+      border: "#3f3f46",
+      radius: "16px",
+      spaceWidget: "20px",
+      maxWidth: "640px",
+      fontSans: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontDisplay: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+      fontMono: 'var(--font-mono, "JetBrains Mono", monospace)',
+      noiseOpacity: 0.02,
+    },
+  },
 };
 
 export function getTheme(themeId?: string): ThemeDefinition {

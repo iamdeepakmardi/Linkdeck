@@ -113,13 +113,13 @@ export default async function HomePage() {
 
             <div className="p-6 sm:p-8 space-y-2">
               <div className="text-4xl sm:text-5xl font-black font-mono text-black tracking-tight">
-                15 Types
+                10 Systems
               </div>
               <div className="inline-block rounded-md border-2 border-black bg-[#A6FAE2] px-2 py-0.5 text-xs font-mono font-black uppercase shadow-[1.5px_1.5px_0px_0px_#000000]">
-                Modular Widgets
+                Widget Design Systems
               </div>
               <p className="text-xs font-bold text-black/70">
-                Sound, projects, video, galleries, tips, &amp; waitlists
+                Neo-brutalist, Glass, Neumorphic, Clay, Terminal, Swiss, Editorial, Cyberpunk, Paper, Kinetic
               </p>
             </div>
 
@@ -137,31 +137,31 @@ export default async function HomePage() {
 
             <div className="p-6 sm:p-8 space-y-2">
               <div className="text-4xl sm:text-5xl font-black font-mono text-black tracking-tight">
-                8 Themes
+                15 Types
               </div>
               <div className="inline-block rounded-md border-2 border-black bg-[#7DD3FC] px-2 py-0.5 text-xs font-mono font-black uppercase shadow-[1.5px_1.5px_0px_0px_#000000]">
-                Design Systems
+                Modular Blocks
               </div>
               <p className="text-xs font-bold text-black/70">
-                Bespoke typography, brutalist outlines, and curated tokens
+                Link buttons, audio players, project cards, and waitlists
               </p>
             </div>
           </div>
         </section>
 
-        {/* 4. Interactive Bento Grid Widgets Showcase */}
+        {/* 4. Interactive 10 Widget Design Systems Showcase */}
         <section id="widgets" className="py-20 sm:py-24 px-4 sm:px-6">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <div className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-[#7DD3FC] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000]">
                 <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
-                <span>Interactive Widgets</span>
+                <span>10 Widget Design Systems</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-black leading-tight">
-                Everything you need to share your work, in one modular grid.
+                10 genuine aesthetic systems. Not just color swaps.
               </h2>
               <p className="text-sm sm:text-base font-medium text-black/80 leading-relaxed">
-                Click, test, and interact with live widgets right here. Zero static screenshots.
+                Link buttons are 80% of what users add. Every single style makes a link button feel native to its aesthetic family with custom shadows, physics, and tactile micro-interactions.
               </p>
             </div>
 
@@ -266,7 +266,7 @@ export default async function HomePage() {
                   <tr>
                     <td className="py-4 px-6 font-bold text-black">Design &amp; Aesthetics</td>
                     <td className="py-4 px-6 font-bold text-black bg-[#A6FAE2]/40 border-x-2 border-black">
-                      8 curated design systems + Neo-Brutalism
+                      10 Widget Design Systems (Clay, CRT, Swiss, Cyberpunk, etc.)
                     </td>
                     <td className="py-4 px-6 text-black/70">Bland generic presets</td>
                     <td className="py-4 px-6 text-black/70">Standard templates</td>
@@ -343,7 +343,7 @@ export default async function HomePage() {
               <ul className="space-y-2 text-xs font-bold text-black/80">
                 <li>
                   <Link href="#widgets" className="hover:underline">
-                    Modular Bento Grid
+                    10 Widget Design Systems
                   </Link>
                 </li>
                 <li>
