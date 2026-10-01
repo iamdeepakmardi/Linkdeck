@@ -75,21 +75,17 @@ function DividerRenderer({
 }: WidgetRendererProps<DividerContent, DividerSettings>) {
   const heightClass = settings.spacing === "medium" ? "py-3" : "py-6";
 
-  if (settings.style === "subtle-line") {
+  if (content.label) {
     return (
-      <div className={`w-full flex items-center gap-3 ${heightClass}`}>
-        <div className="h-[1px] flex-1 bg-theme-border" />
-        {content.label && (
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-theme-text-muted px-2">
-            {content.label}
-          </span>
-        )}
-        <div className="h-[1px] flex-1 bg-theme-border" />
+      <div className={`w-full flex items-center justify-start ${heightClass}`} aria-hidden="true">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-theme-text-muted">
+          {content.label}
+        </span>
       </div>
     );
   }
 
-  // Blank space
+  // Blank space only per Refined Editorial spec (never a visible hr)
   return <div className={`w-full ${heightClass}`} aria-hidden="true" />;
 }
 
