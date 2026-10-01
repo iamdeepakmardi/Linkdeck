@@ -1,6 +1,6 @@
 import React from "react";
 import { type ThemeDefinition } from "@/modules/themes/tokens";
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 
 interface ThemeMiniPreviewProps {
   theme: ThemeDefinition;
@@ -17,9 +17,9 @@ export function ThemeMiniPreview({
 
   return (
     <div
-      className={`relative flex flex-col justify-between overflow-hidden rounded-[12px] border p-3.5 transition-fast text-left select-none ${
+      className={`relative flex flex-col justify-between overflow-hidden rounded-[12px] border p-3.5 transition-fast text-left select-none shadow-none ${
         isSelected
-          ? "border-foreground ring-1 ring-foreground"
+          ? "border-foreground"
           : "border-border hover:border-foreground/40"
       } ${className}`}
       style={{
@@ -28,6 +28,15 @@ export function ThemeMiniPreview({
         color: t.text,
       }}
     >
+      {/* Small corner check when selected */}
+      {isSelected && (
+        <div
+          className="absolute top-2 right-2 h-4 w-4 rounded-full flex items-center justify-center text-background z-10"
+          style={{ backgroundColor: t.accent }}
+        >
+          <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+        </div>
+      )}
       {/* Mini Profile Mock */}
       <div className="flex flex-col items-center text-center pt-1">
         <div
