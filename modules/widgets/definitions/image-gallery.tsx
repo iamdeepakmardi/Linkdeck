@@ -170,17 +170,17 @@ function ImageGalleryRenderer({
         return (
           <div
             key={img.id}
-            className={`group relative overflow-hidden rounded-[var(--radius,12px)] border border-theme-border bg-theme-bg-subtle ${aspectClass}`}
+            className={`group relative overflow-hidden rounded-[var(--radius,12px)] bg-theme-bg-subtle ${aspectClass}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={safeSrc}
               alt={sanitizePlainText(img.alt) || "Gallery image"}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-140 ease-out group-hover:scale-105"
             />
             {img.title && (
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 text-white text-[11px] font-medium truncate">
+              <div className="absolute inset-x-0 bottom-0 bg-background/90 p-2 text-theme-text-muted text-[13px] text-left truncate backdrop-blur-sm">
                 {sanitizePlainText(img.title)}
               </div>
             )}
