@@ -9,6 +9,7 @@ import {
   validateWidgetContent,
   validateWidgetSettings,
 } from "@/modules/widgets/registry";
+import { resolveTheme } from "@/modules/themes/tokens";
 
 interface PublicPageProps {
   params: Promise<{
@@ -112,6 +113,7 @@ export default async function PublicPage({ params }: PublicPageProps) {
   return (
     <main
       data-theme={page.theme || "clean"}
+      style={resolveTheme(page.theme, (page.customization as any) || undefined)}
       className="min-h-screen bg-theme-bg text-theme-text px-4 py-12 transition-colors selection:bg-theme-text selection:text-theme-bg"
     >
       <AnalyticsBeacon pageId={page.id} />

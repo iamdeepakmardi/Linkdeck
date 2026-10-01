@@ -4,15 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/svg+xml",
-]);
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+import {
+  ALLOWED_MIME_TYPES,
+  MAX_FILE_SIZE,
+  isValidImageBytes,
+} from "@/lib/upload";
 
 export async function POST(request: Request) {
   const auth = await getCurrentUser();
@@ -42,14 +38,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+
+    if (!isValidImageBytes(bytes, file.type)) {
+      return NextResponse.json(
+        { error: "File content does not match the declared image format (MIME sniff mismatch)." },
+        { status: 400 }
+      );
+    }
+
     const supabase = await createClient();
     const fileExt = file.name.split(".").pop() || "png";
     const sanitizedExt = fileExt.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
     const fileName = `${Math.random().toString(36).slice(2, 10)}_${Date.now()}.${sanitizedExt}`;
     // Scope path to user ID to enforce tenant asset ownership (§12)
     const filePath = `${auth.dbUser.id}/${fileName}`;
-
-    const buffer = await file.arrayBuffer();
 
     const { error: uploadError } = await supabase.storage
       .from("page-media")
@@ -59,14 +63,11 @@ export async function POST(request: Request) {
       });
 
     if (uploadError) {
-      console.warn("Supabase Storage upload warning:", uploadError.message);
-      // Fallback: If bucket is not provisioned in dev/preview, return object URL or simulated path
-      const publicUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co"}/storage/v1/object/public/page-media/${filePath}`;
-      return NextResponse.json({
-        url: publicUrl,
-        fileName: file.name,
-        size: file.size,
-      });
+      console.error("Supabase Storage upload error:", uploadError.message);
+      return NextResponse.json(
+        { error: `Storage upload failed: ${uploadError.message}` },
+        { status: 500 }
+      );
     }
 
     const { data: publicUrlData } = supabase.storage

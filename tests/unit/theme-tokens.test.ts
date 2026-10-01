@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { THEMES, getThemeTokens } from "@/modules/themes/tokens";
+import { THEMES, getThemeTokens, resolveTheme } from "@/modules/themes/tokens";
 
 describe("Theme System & Clean Theme Verification", () => {
   it("provides Clean as the default first-class theme", () => {
@@ -53,5 +53,22 @@ describe("Theme System & Clean Theme Verification", () => {
     expect(cssVars["--border"]).toBe("#e7e7ea");
     expect(cssVars["--radius"]).toBe("12px");
     expect(cssVars["--max-width"]).toBe("640px");
+  });
+
+  it("resolves terminal theme correctly and returns terminal tokens, not Clean tokens", () => {
+    const terminalVars = resolveTheme("terminal") as Record<string, string>;
+    const cleanVars = resolveTheme("clean") as Record<string, string>;
+
+    expect(terminalVars["--bg"]).toBe("#0d1117");
+    expect(terminalVars["--text"]).toBe("#58a6ff");
+    expect(terminalVars["--accent"]).toBe("#3fb950");
+    expect(terminalVars["--border"]).toBe("#30363d");
+    expect(terminalVars["--radius"]).toBe("6px");
+    expect(terminalVars["--font-sans"]).toContain("monospace");
+
+    // Must not default to Clean tokens
+    expect(terminalVars["--bg"]).not.toBe(cleanVars["--bg"]);
+    expect(terminalVars["--text"]).not.toBe(cleanVars["--text"]);
+    expect(terminalVars["--accent"]).not.toBe(cleanVars["--accent"]);
   });
 });

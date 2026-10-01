@@ -59,4 +59,21 @@ describe("Tenant & Ownership Authorization Invariants", () => {
     expect(isMimeAllowed("text/html")).toBe(false);
     expect(isMimeAllowed("application/javascript")).toBe(false);
   });
+
+  it("strictly validates binary payload via MIME sniffing", async () => {
+    const { isValidImageBytes } = await import("@/lib/upload");
+
+    // Real PNG magic bytes: 89 50 4E 47
+    const validPngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(isValidImageBytes(validPngBytes, "image/png")).toBe(true);
+
+    // Renamed .txt with "hello world" text bytes masquerading as image/png
+    const fakePngBytes = new Uint8Array([0x68, 0x65, 0x6c, 0x6c, 0x6f]); // "hello"
+    expect(isValidImageBytes(fakePngBytes, "image/png")).toBe(false);
+
+    // Real JPEG magic bytes: FF D8 FF
+    const validJpgBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+    expect(isValidImageBytes(validJpgBytes, "image/jpeg")).toBe(true);
+    expect(isValidImageBytes(fakePngBytes, "image/jpeg")).toBe(false);
+  });
 });

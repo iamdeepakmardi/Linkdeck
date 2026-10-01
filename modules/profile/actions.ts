@@ -4,6 +4,7 @@ import { requireUser } from "@/modules/auth/user";
 import { db } from "@/lib/db";
 import { profileSettingsSchema } from "./schema";
 import { purgePublicPageCache } from "@/lib/cache";
+import type { Prisma } from "@prisma/client";
 
 export type ProfileActionResult = {
   error?: string;
@@ -75,6 +76,23 @@ export async function updateProfileSettingsAction(
         avatar: avatar || null,
       },
     });
+
+    const headerWidget = await tx.widget.findFirst({
+      where: { page_id: page.id, type: "profileHeader" },
+    });
+    if (headerWidget) {
+      const content = (headerWidget.content as Record<string, unknown>) || {};
+      await tx.widget.update({
+        where: { id: headerWidget.id },
+        data: {
+          content: {
+            ...content,
+            name: name || content.name,
+            avatarUrl: avatar || content.avatarUrl,
+          } as unknown as Prisma.InputJsonValue,
+        },
+      });
+    }
 
     return await tx.page.update({
       where: { id: page.id },

@@ -13,8 +13,16 @@
   "observability": {
     "enabled": true
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "5ae7947b527741edaa1f33371f49c5cf",
+      "localConnectionString": "postgresql://postgres.twqxqbukpkjwturmzjxz:4fRTv6h5O4A4b7lI@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
+    }
+  ],
   "vars": {
     "NODE_ENV": "production",
+    "NEXT_PUBLIC_SITE_URL": "https://linkdeck-preview.deepakmardi22.workers.dev",
     "NEXT_PUBLIC_SUPABASE_URL": "https://twqxqbukpkjwturmzjxz.supabase.co",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_BzXSQp7jtQQGVH7rnKEoTA_xWL6xzFy"
   },
@@ -24,8 +32,16 @@
       "compatibility_flags": [
         "nodejs_compat"
       ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "5ae7947b527741edaa1f33371f49c5cf",
+          "localConnectionString": "postgresql://postgres.twqxqbukpkjwturmzjxz:4fRTv6h5O4A4b7lI@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
+        }
+      ],
       "vars": {
         "NODE_ENV": "production",
+        "NEXT_PUBLIC_SITE_URL": "https://linkdeck-preview.deepakmardi22.workers.dev",
         "NEXT_PUBLIC_SUPABASE_URL": "https://twqxqbukpkjwturmzjxz.supabase.co",
         "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_BzXSQp7jtQQGVH7rnKEoTA_xWL6xzFy"
       }

@@ -223,9 +223,11 @@ export function getThemeCssVariables(
     "--max-width": t.maxWidth,
     "--font-sans": t.fontSans,
     "--font-display": t.fontDisplay,
+    fontFamily: t.fontSans,
   } as React.CSSProperties;
 }
 
+export const resolveTheme = getThemeCssVariables;
 export const THEMES = SHIPPED_THEMES;
 
 export function getThemeTokens(themeId?: string) {

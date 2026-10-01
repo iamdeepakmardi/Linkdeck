@@ -6,10 +6,33 @@ export async function purgePublicPageCache(
   username: string,
   baseUrl?: string
 ): Promise<{ success: boolean; url: string }> {
-  const host =
+  let host =
     baseUrl ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (typeof window !== "undefined" ? window.location.origin : "http://localhost:8787");
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL;
+
+  if (!host) {
+    try {
+      const { headers } = await import("next/headers");
+      const h = await headers();
+      const hostHeader = h.get("x-forwarded-host") || h.get("host");
+      const proto = h.get("x-forwarded-proto") || "https";
+      if (hostHeader) {
+        host = `${proto}://${hostHeader}`;
+      }
+    } catch {
+      // Not in request context
+    }
+  }
+
+  if (!host) {
+    host = typeof window !== "undefined" ? window.location.origin : "https://linkdeck-preview.deepakmardi22.workers.dev";
+  }
+
+  // Ensure absolute URL with protocol
+  if (!/^https?:\/\//i.test(host)) {
+    host = `https://${host}`;
+  }
 
   const url = `${host.replace(/\/$/, "")}/${encodeURIComponent(username)}`;
 

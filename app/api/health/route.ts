@@ -29,19 +29,11 @@ export async function GET() {
 
   // 1. Prisma Query Test
   try {
-    if (!process.env.DATABASE_URL) {
-      results.checks.prisma = {
-        status: "mocked",
-        details: "DATABASE_URL not set in current environment; client fallback ready.",
-      };
-    } else {
-      // Execute a test query
-      const res = await db.$queryRaw<Array<{ connected: number }>>`SELECT 1 as connected`;
-      results.checks.prisma = {
-        status: "ok",
-        details: `Connected to PostgreSQL via @prisma/adapter-pg: ${JSON.stringify(res)}`,
-      };
-    }
+    const res = await db.$queryRaw<Array<{ connected: number; server_time: Date }>>`SELECT 1 as connected, NOW() as server_time`;
+    results.checks.prisma = {
+      status: "ok",
+      details: `Connected to PostgreSQL via @prisma/adapter-pg: ${JSON.stringify(res)}`,
+    };
   } catch (error) {
     results.checks.prisma = {
       status: "error",

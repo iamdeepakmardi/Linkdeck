@@ -14,8 +14,9 @@ export function AnalyticsBeacon({ pageId }: AnalyticsBeaconProps) {
       event_type: "view",
     });
 
+    const blob = new Blob([payload], { type: "application/json" });
     if (navigator.sendBeacon) {
-      navigator.sendBeacon("/api/analytics", payload);
+      navigator.sendBeacon("/api/analytics", blob);
     } else {
       fetch("/api/analytics", {
         method: "POST",
@@ -42,8 +43,9 @@ export function AnalyticsBeacon({ pageId }: AnalyticsBeaconProps) {
         event_type: "click",
       });
 
+      const clickBlob = new Blob([clickPayload], { type: "application/json" });
       if (navigator.sendBeacon) {
-        navigator.sendBeacon("/api/analytics", clickPayload);
+        navigator.sendBeacon("/api/analytics", clickBlob);
       } else {
         fetch("/api/analytics", {
           method: "POST",

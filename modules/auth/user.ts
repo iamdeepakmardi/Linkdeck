@@ -99,7 +99,10 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
       dbUser,
     };
   } catch (dbError) {
-    console.error("Failed to query/provision user in Postgres:", dbError);
+    const errMsg = dbError instanceof Error
+      ? `${dbError.message}${dbError.cause ? ` | cause: ${dbError.cause}` : ""}`
+      : String(dbError);
+    console.error("Failed to query/provision user in Postgres:", errMsg, dbError);
     // In dev / test when database might be offline or mocked, provide a fallback user
     return {
       supabaseUser: { id: user.id, email: user.email },

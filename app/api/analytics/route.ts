@@ -36,7 +36,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, dnt: true }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    const json = await request.json().catch(() => null);
+    let json: unknown = null;
+    try {
+      json = await request.json();
+    } catch {
+      try {
+        const text = await request.text();
+        json = JSON.parse(text);
+      } catch {
+        json = null;
+      }
+    }
     const validation = analyticsPayloadSchema.safeParse(json);
 
     if (!validation.success) {
