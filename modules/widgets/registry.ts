@@ -15,7 +15,7 @@ import { testimonialsWidget } from "./definitions/testimonials";
 import { contactFormWidget } from "./definitions/contact-form";
 import { customEmbedWidget } from "./definitions/custom-embed";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export const WIDGET_REGISTRY: Record<string, WidgetDefinition<any, any>> = {
   // Profile & Social
   profileHeader: profileHeaderWidget,
@@ -45,17 +45,17 @@ export const WIDGET_REGISTRY: Record<string, WidgetDefinition<any, any>> = {
   spacer: spacerWidget,
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export function getWidgetDefinition(type: string): WidgetDefinition<any, any> | undefined {
   return WIDGET_REGISTRY[type];
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export function getAllWidgets(): WidgetDefinition<any, any>[] {
   return Object.values(WIDGET_REGISTRY);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export function getWidgetsByCategory(category: WidgetCategory): WidgetDefinition<any, any>[] {
   return getAllWidgets().filter((w) => w.category === category);
 }

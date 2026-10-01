@@ -46,9 +46,9 @@ export interface WidgetDefinition<TContent, TSettings> {
   category: WidgetCategory;
   icon: LucideIcon;
   schemaVersion: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   contentSchema: z.ZodType<TContent, z.ZodTypeDef, any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   settingsSchema: z.ZodType<TSettings, z.ZodTypeDef, any>;
   defaultContent: TContent;
   defaultSettings: TSettings;
