@@ -46,12 +46,12 @@ export function ExpandModal({
       <div className="w-full max-w-2xl rounded-2xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground text-background">
               <Sparkles className="h-3.5 w-3.5" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-foreground">
+              <h2 className="text-lg font-medium text-foreground font-display">
                 Expand Linkdeck: Bio Mode → Open Page
               </h2>
               <p className="text-xs text-theme-text-muted mt-0.5">
@@ -63,7 +63,7 @@ export function ExpandModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-theme-text-muted hover:text-foreground transition"
+            className="p-1.5 rounded-lg text-theme-text-muted hover:text-foreground transition duration-140 ease-out"
           >
             <X className="h-4 w-4" />
           </button>
@@ -82,29 +82,25 @@ export function ExpandModal({
                   key={obj.id}
                   type="button"
                   onClick={() => setSelectedObjective(obj)}
-                  className={`text-left rounded-xl border p-4 transition-all duration-150 flex flex-col justify-between ${
+                  className={`text-left rounded-xl border p-4 transition-all duration-140 ease-out flex flex-col justify-between ${
                     isSelected
-                      ? "border-foreground bg-theme-bg-subtle ring-1 ring-foreground"
-                      : "border-border hover:border-theme-text/60"
+                      ? "border-foreground bg-theme-bg-subtle/80 ring-1 ring-foreground"
+                      : "border-border hover:border-foreground/40"
                   }`}
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-3 w-full">
                     <div className="flex items-center justify-between">
                       <div className="h-7 w-7 rounded-lg bg-background border border-border flex items-center justify-center">
                         <Icon className="h-3.5 w-3.5 text-foreground" />
                       </div>
-                      <span className="text-[10px] font-medium rounded-full bg-background border border-border px-2 py-0.5 text-theme-text-muted">
+                      <span className="text-[10px] font-mono rounded-full bg-background border border-border px-2 py-0.5 text-theme-text-muted">
                         {obj.badge}
                       </span>
                     </div>
 
-                    <h4 className="font-semibold text-xs text-foreground">
+                    <h4 className="font-medium text-xs text-foreground">
                       {obj.title}
                     </h4>
-
-                    <p className="text-[11px] text-theme-text-muted leading-relaxed line-clamp-2">
-                      {obj.description}
-                    </p>
                   </div>
                 </button>
               );
@@ -112,13 +108,13 @@ export function ExpandModal({
           </div>
 
           {/* Preview of Widget Sequence to be Added */}
-          <div className="rounded-xl border border-border bg-theme-bg-subtle p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-theme-bg-subtle/40 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-theme-text-muted">
+              <span className="text-xs font-mono uppercase tracking-wider text-theme-text-muted">
                 Recommended Sequence ({selectedObjective.recommendedWidgets.length} widgets)
               </span>
-              <span className="text-[11px] text-theme-text-muted">
-                Appended to your page · 100% editable
+              <span className="text-[11px] font-mono text-theme-text-muted">
+                100% editable
               </span>
             </div>
 
@@ -126,7 +122,7 @@ export function ExpandModal({
               {selectedObjective.recommendedWidgets.map((w, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-mono text-foreground"
                 >
                   <span className="text-[10px] text-theme-text-muted">{idx + 1}.</span>
                   <span>{w.type}</span>
@@ -137,36 +133,25 @@ export function ExpandModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-border bg-theme-bg-subtle/50">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-4 py-2 text-xs font-medium text-theme-text-muted hover:text-foreground transition"
-          >
-            Cancel
-          </button>
-
+        <div className="p-4 border-t border-border bg-theme-bg-subtle/30">
           <button
             type="button"
             onClick={handleApply}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-5 py-2 text-xs font-semibold text-background hover:opacity-90 disabled:opacity-50 transition"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-foreground py-2.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-50 transition duration-140 ease-out"
           >
             {isPending ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Applying widgets...</span>
+                <span>Applying widgets…</span>
               </>
             ) : appliedCount !== null ? (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Added {appliedCount} widgets!</span>
+                <span>Added {appliedCount} widgets</span>
               </>
             ) : (
-              <>
-                <span>Apply Objective & Expand</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </>
+              <span>Apply Objective & Expand</span>
             )}
           </button>
         </div>
