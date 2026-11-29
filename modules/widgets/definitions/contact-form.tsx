@@ -11,6 +11,9 @@ export const contactFormContentSchema = z.object({
 
 export const contactFormSettingsSchema = z.object({
   buttonText: z.string().trim().default("Send Message"),
+  showCompanyField: z.boolean().default(false),
+  showBudgetField: z.boolean().default(false),
+  budgetOptions: z.string().trim().max(200).default("< $1k, $1k–$5k, $5k–$15k, $15k+"),
 });
 
 export type ContactFormContent = z.infer<typeof contactFormContentSchema>;
@@ -32,6 +35,9 @@ export const contactFormWidget: WidgetDefinition<ContactFormContent, ContactForm
   },
   defaultSettings: {
     buttonText: "Send Note",
+    showCompanyField: false,
+    showBudgetField: false,
+    budgetOptions: "< $1k, $1k–$5k, $5k–$15k, $15k+",
   },
   Editor: ContactFormEditor,
   Renderer: ContactFormRenderer,

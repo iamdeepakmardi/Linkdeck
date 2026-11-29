@@ -395,21 +395,45 @@ export function getTheme(themeId?: string): ThemeDefinition {
   return SHIPPED_THEMES[themeId];
 }
 
+export interface ThemeCssOverrides {
+  bg?: string;
+  text?: string;
+  accent?: string;
+  radius?: string;
+  spaceWidget?: string;
+  customBg?: string;
+  customText?: string;
+  customAccent?: string;
+  customRadius?: string;
+  customSpacing?: string;
+  fontPairing?: "theme" | "sans" | "serif" | "mono";
+  buttonStyle?: "theme" | "outline" | "solid" | "soft" | "pill" | "brutal";
+  colorMode?: "theme" | "light" | "dark";
+}
+
 /**
  * Returns CSS variables style object for a given theme and optional custom overrides.
  */
 export function getThemeCssVariables(
   themeId?: string,
-  overrides?: {
-    bg?: string;
-    text?: string;
-    accent?: string;
-    radius?: string;
-    spaceWidget?: string;
-  }
+  overrides?: ThemeCssOverrides
 ): React.CSSProperties {
   const theme = getTheme(themeId);
-  const t = theme.tokens;
+  const baseTokens = theme.tokens;
+
+  const isDarkOverride = overrides?.colorMode === "dark";
+  const darkPalette = isDarkOverride
+    ? theme.darkTokens ?? {
+        bg: "#0b0b0c",
+        bgSubtle: "#141416",
+        text: "#f5f5f7",
+        textMuted: "#a1a1aa",
+        accent: "#f5f5f7",
+        border: "#26262b",
+      }
+    : undefined;
+
+  const t = darkPalette ? { ...baseTokens, ...darkPalette } : baseTokens;
   const isZeroNoise = ["minimal", "mono", "terminal"].includes(theme.id);
   const noiseOpacity =
     t.noiseOpacity !== undefined
@@ -418,21 +442,42 @@ export function getThemeCssVariables(
       ? 0
       : 0.025;
 
+  const resolvedBg = overrides?.customBg || overrides?.bg || t.bg;
+  const resolvedText = overrides?.customText || overrides?.text || t.text;
+  const resolvedAccent = overrides?.customAccent || overrides?.accent || t.accent;
+  const resolvedRadius = overrides?.customRadius || overrides?.radius || t.radius;
+  const resolvedSpacing = overrides?.customSpacing || overrides?.spaceWidget || t.spaceWidget;
+
+  let resolvedFontSans = t.fontSans;
+  let resolvedFontDisplay = t.fontDisplay;
+  if (overrides?.fontPairing === "sans") {
+    resolvedFontSans = CORE_TOKENS.fontSans;
+    resolvedFontDisplay = CORE_TOKENS.fontSans;
+  } else if (overrides?.fontPairing === "serif") {
+    resolvedFontSans = 'Georgia, Cambria, "Times New Roman", Times, serif';
+    resolvedFontDisplay = CORE_TOKENS.fontDisplay;
+  } else if (overrides?.fontPairing === "mono") {
+    resolvedFontSans = CORE_TOKENS.fontMono;
+    resolvedFontDisplay = CORE_TOKENS.fontMono;
+  }
+
   return {
-    "--bg": overrides?.bg || t.bg,
+    "--bg": resolvedBg,
     "--bg-subtle": t.bgSubtle,
-    "--text": overrides?.text || t.text,
+    "--text": resolvedText,
     "--text-muted": t.textMuted,
-    "--accent": overrides?.accent || t.accent,
+    "--accent": resolvedAccent,
     "--border": t.border,
-    "--radius": overrides?.radius || t.radius,
-    "--space-widget": overrides?.spaceWidget || t.spaceWidget,
+    "--radius": resolvedRadius,
+    "--space-widget": resolvedSpacing,
     "--max-width": t.maxWidth,
-    "--font-sans": t.fontSans,
-    "--font-display": t.fontDisplay,
+    "--font-sans": resolvedFontSans,
+    "--font-display": resolvedFontDisplay,
     "--font-mono": t.fontMono || 'var(--font-mono, "JetBrains Mono", monospace)',
     "--noise-opacity": noiseOpacity.toString(),
-    fontFamily: t.fontSans,
+    backgroundColor: resolvedBg,
+    color: resolvedText,
+    fontFamily: resolvedFontSans,
   } as React.CSSProperties;
 }
 

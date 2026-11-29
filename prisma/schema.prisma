@@ -23,9 +23,24 @@ model User {
   created_at       DateTime @default(now()) @db.Timestamptz(6)
   updated_at       DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
-  pages Page[]
+  pages        Page[]
+  subscription Subscription?
 
   @@map("users")
+}
+
+model Subscription {
+  id              String   @id @default(uuid()) @db.Uuid
+  user_id         String   @unique @db.Uuid
+  plan            String   @default("free") @db.VarChar(32)
+  status          String   @default("active") @db.VarChar(32)
+  provider_sub_id String?  @unique @db.VarChar(128)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
 }
 
 model Page {
@@ -33,18 +48,26 @@ model Page {
   user_id       String    @db.Uuid
   username      String    @unique @db.VarChar(64)
   title         String?   @db.VarChar(255)
+  bio           String?   @db.Text
   description   String?   @db.Text
   theme         String    @default("clean") @db.VarChar(64)
   customization Json      @default("{}") @db.JsonB
-  published     Boolean   @default(false)
-  published_at  DateTime? @db.Timestamptz(6)
-  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  published              Boolean   @default(false)
+  published_at           DateTime? @db.Timestamptz(6)
+  is_primary             Boolean   @default(false)
+  hide_branding          Boolean   @default(false)
+  custom_domain          String?   @unique @db.VarChar(255)
+  custom_domain_verified Boolean   @default(false)
+  created_at             DateTime  @default(now()) @db.Timestamptz(6)
   updated_at    DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
 
-  user            User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  widgets         Widget[]
-  analyticsEvents AnalyticsEvent[]
-  formSubmissions FormSubmission[]
+  user                   User                     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  widgets                Widget[]
+  analyticsEvents        AnalyticsEvent[]
+  formSubmissions        FormSubmission[]
+  newsletterSubscribers  NewsletterSubscription[]
+  products               Product[]
+  orders                 Order[]
 
   @@index([user_id])
   @@index([username])
@@ -57,9 +80,11 @@ model Widget {
   type           String   @db.VarChar(64)
   content        Json     @default("{}") @db.JsonB
   settings       Json     @default("{}") @db.JsonB
-  position       Int      @default(0)
-  enabled        Boolean  @default(true)
-  schema_version Int      @default(1)
+  position        Int       @default(0)
+  enabled         Boolean   @default(true)
+  scheduled_start DateTime? @db.Timestamptz(6)
+  scheduled_end   DateTime? @db.Timestamptz(6)
+  schema_version  Int       @default(1)
   created_at     DateTime @default(now()) @db.Timestamptz(6)
   updated_at     DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
@@ -76,6 +101,14 @@ model AnalyticsEvent {
   widget_id          String?  @db.Uuid
   event_type         String   @db.VarChar(64)
   visitor_identifier String?  @db.VarChar(128)
+  target_url         String?  @db.Text
+  item_label         String?  @db.VarChar(120)
+  referrer_domain    String?  @db.VarChar(128)
+  utm_source         String?  @db.VarChar(64)
+  utm_medium         String?  @db.VarChar(64)
+  utm_campaign       String?  @db.VarChar(128)
+  country            String?  @db.VarChar(8)
+  device_type        String?  @db.VarChar(16)
   created_at         DateTime @default(now()) @db.Timestamptz(6)
 
   page Page @relation(fields: [page_id], references: [id], onDelete: Cascade)
@@ -98,4 +131,63 @@ model FormSubmission {
 
   @@index([page_id, created_at])
   @@map("form_submissions")
+}
+
+model NewsletterSubscription {
+  id         String   @id @default(uuid()) @db.Uuid
+  page_id    String   @db.Uuid
+  widget_id  String?  @db.Uuid
+  email      String   @db.VarChar(255)
+  name       String?  @db.VarChar(120)
+  status     String   @default("subscribed") @db.VarChar(32)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  page Page @relation(fields: [page_id], references: [id], onDelete: Cascade)
+
+  @@unique([page_id, email])
+  @@index([page_id, created_at])
+  @@map("newsletter_subscriptions")
+}
+
+model Product {
+  id              String   @id @default(uuid()) @db.Uuid
+  page_id         String   @db.Uuid
+  title           String   @db.VarChar(160)
+  description     String?  @db.Text
+  price_cents     Int
+  currency        String   @default("USD") @db.VarChar(8)
+  product_type    String   @default("digital") @db.VarChar(32)
+  file_path       String?  @db.Text
+  external_url    String?  @db.Text
+  dodo_product_id String?  @db.VarChar(128)
+  active          Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  page   Page    @relation(fields: [page_id], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([page_id, active])
+  @@map("products")
+}
+
+model Order {
+  id                  String   @id @default(uuid()) @db.Uuid
+  page_id             String   @db.Uuid
+  product_id          String?  @db.Uuid
+  buyer_email         String   @db.VarChar(255)
+  buyer_name          String?  @db.VarChar(120)
+  note                String?  @db.Text
+  amount_cents        Int
+  currency            String   @default("USD") @db.VarChar(8)
+  provider_payment_id String?  @unique @db.VarChar(128)
+  status              String   @default("pending") @db.VarChar(32)
+  download_token      String?  @unique @db.VarChar(128)
+  created_at          DateTime @default(now()) @db.Timestamptz(6)
+
+  page    Page     @relation(fields: [page_id], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [product_id], references: [id], onDelete: SetNull)
+
+  @@index([page_id, created_at])
+  @@map("orders")
 }

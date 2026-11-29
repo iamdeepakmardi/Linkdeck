@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import type { User as DbUser } from "@prisma/client";
+import { usernameSchema } from "@/modules/profile/schema";
 
 export interface AuthenticatedUser {
   supabaseUser: {
@@ -9,6 +10,35 @@ export interface AuthenticatedUser {
     email: string;
   };
   dbUser: DbUser;
+}
+
+/**
+ * Resolves the best available initial username for a newly provisioned user,
+ * preferring a valid claimed_username from signup metadata over the email prefix.
+ */
+export function resolveInitialUsername(
+  email: string,
+  claimedUsername?: unknown
+): string {
+  if (typeof claimedUsername === "string") {
+    const parsed = usernameSchema.safeParse(claimedUsername);
+    if (parsed.success) {
+      return parsed.data;
+    }
+  }
+
+  const fallback = email
+    .split("@")[0]
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "")
+    .replace(/^[_-]+|[_-]+$/g, "");
+
+  const parsedFallback = usernameSchema.safeParse(fallback);
+  if (parsedFallback.success) {
+    return parsedFallback.data;
+  }
+
+  return `creator-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
 /**
@@ -49,10 +79,10 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
       });
 
       // Also auto-provision an initial page for this user
-      const initialUsername = user.email
-        .split("@")[0]
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]/g, "");
+      const initialUsername = resolveInitialUsername(
+        user.email,
+        user.user_metadata?.claimed_username
+      );
 
       // Check if username is taken
       const existingPage = await db.page.findUnique({
@@ -60,7 +90,7 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
       });
 
       const uniqueUsername = existingPage
-        ? `${initialUsername}-${Math.floor(1000 + Math.random() * 9000)}`
+        ? `${initialUsername.slice(0, 24)}-${Math.floor(1000 + Math.random() * 9000)}`
         : initialUsername;
 
       await db.page.create({
@@ -68,6 +98,7 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
           user_id: dbUser.id,
           username: uniqueUsername,
           title: `${baseName}'s Linkdeck`,
+          bio: "Welcome to my personal Linkdeck.",
           description: "Welcome to my personal Linkdeck.",
           theme: "clean",
           published: false,

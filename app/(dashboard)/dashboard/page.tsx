@@ -26,11 +26,13 @@ import {
   Zap,
 } from "lucide-react";
 import { DashboardShareBanner } from "@/components/dashboard/dashboard-share-banner";
+import { PageSwitcher } from "@/components/dashboard/page-switcher";
 
 export const dynamic = "force-dynamic";
 
-async function getDashboardData(userId: string) {
+async function getDashboardData(userId: string, requestedPageId?: string) {
   let page = null;
+  let pages: Array<{ id: string; username: string; title: string | null; published: boolean }> = [];
   let formSubmissionsCount = 0;
   let totalViews = 0;
   let totalClicks = 0;
@@ -39,8 +41,9 @@ async function getDashboardData(userId: string) {
 
   try {
     const startTime = Date.now();
-    page = await db.page.findFirst({
+    const allPages = await db.page.findMany({
       where: { user_id: userId },
+      orderBy: [{ is_primary: "desc" }, { created_at: "asc" }],
       include: {
         widgets: {
           orderBy: { position: "asc" },
@@ -48,6 +51,17 @@ async function getDashboardData(userId: string) {
       },
     });
     dbLatencyMs = Date.now() - startTime;
+
+    pages = allPages.map((p) => ({
+      id: p.id,
+      username: p.username,
+      title: p.title,
+      published: p.published,
+    }));
+    page =
+      (requestedPageId && allPages.find((p) => p.id === requestedPageId)) ||
+      allPages[0] ||
+      null;
 
     if (page) {
       // 1. Real form submissions count
@@ -79,6 +93,7 @@ async function getDashboardData(userId: string) {
 
   return {
     page,
+    pages,
     formSubmissionsCount,
     totalViews,
     totalClicks,
@@ -87,19 +102,26 @@ async function getDashboardData(userId: string) {
   };
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ pageId?: string }>;
+}) {
   const { dbUser } = await requireUser();
+  const resolvedParams = searchParams ? await searchParams : {};
 
   const {
     page,
+    pages,
     formSubmissionsCount,
     totalViews,
     totalClicks,
     uniqueVisitors,
     dbLatencyMs,
-  } = await getDashboardData(dbUser.id);
+  } = await getDashboardData(dbUser.id, resolvedParams?.pageId);
 
   const username = page?.username || dbUser.email.split("@")[0];
+  const pageQuery = page ? `?pageId=${encodeURIComponent(page.id)}` : "";
   const activeWidgetsCount = page?.widgets.filter((w) => w.enabled).length || 0;
   const ctr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : "0.0";
 
@@ -120,9 +142,12 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {page && pages.length > 0 && (
+            <PageSwitcher pages={pages} activePageId={page.id} basePath="/dashboard" />
+          )}
           <Link
-            href="/dashboard/editor"
+            href={`/dashboard/editor${pageQuery}`}
             className="inline-flex items-center gap-2 rounded-xl border-3 border-black bg-[#FFE600] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all duration-140 cursor-pointer"
           >
             <Layers className="h-4 w-4 stroke-[2.5]" />
@@ -293,13 +318,13 @@ export default async function DashboardPage() {
         <div className="pt-6">
           <div className="text-xs font-mono font-black uppercase tracking-wider text-black/70 mb-3 flex items-center justify-between">
             <span>Quick Add Popular Widgets</span>
-            <Link href="/dashboard/editor" className="text-black font-black hover:underline">
-              View all 15 widgets →
+            <Link href={`/dashboard/editor${pageQuery}`} className="text-black font-black hover:underline">
+              View all 23 widgets →
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Link
-              href="/dashboard/editor"
+              href={`/dashboard/editor${pageQuery ? `${pageQuery}&add=customEmbed` : "?add=customEmbed"}`}
               className="group flex flex-col p-3.5 rounded-2xl border-2 border-black bg-[#FAF8F5] hover:bg-[#FFE600] shadow-[2.5px_2.5px_0px_0px_#000000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3.5px_3.5px_0px_0px_#000000] transition-all duration-140"
             >
               <div className="h-9 w-9 rounded-xl border-2 border-black bg-white flex items-center justify-center text-black mb-2 shadow-[1.5px_1.5px_0px_0px_#000000]">
@@ -310,7 +335,7 @@ export default async function DashboardPage() {
             </Link>
 
             <Link
-              href="/dashboard/editor"
+              href={`/dashboard/editor${pageQuery ? `${pageQuery}&add=tipJar` : "?add=tipJar"}`}
               className="group flex flex-col p-3.5 rounded-2xl border-2 border-black bg-[#FAF8F5] hover:bg-[#A6FAE2] shadow-[2.5px_2.5px_0px_0px_#000000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3.5px_3.5px_0px_0px_#000000] transition-all duration-140"
             >
               <div className="h-9 w-9 rounded-xl border-2 border-black bg-white flex items-center justify-center text-black mb-2 shadow-[1.5px_1.5px_0px_0px_#000000]">
@@ -321,18 +346,18 @@ export default async function DashboardPage() {
             </Link>
 
             <Link
-              href="/dashboard/editor"
+              href={`/dashboard/editor${pageQuery ? `${pageQuery}&add=mediaKit` : "?add=mediaKit"}`}
               className="group flex flex-col p-3.5 rounded-2xl border-2 border-black bg-[#FAF8F5] hover:bg-[#7DD3FC] shadow-[2.5px_2.5px_0px_0px_#000000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3.5px_3.5px_0px_0px_#000000] transition-all duration-140"
             >
               <div className="h-9 w-9 rounded-xl border-2 border-black bg-white flex items-center justify-center text-black mb-2 shadow-[1.5px_1.5px_0px_0px_#000000]">
                 <Code2 className="h-4 w-4 stroke-[2.5]" />
               </div>
-              <span className="text-xs font-black uppercase text-black">GitHub / Code</span>
-              <span className="text-[10px] font-bold text-black/60 mt-0.5">Repos, live stars &amp; tags</span>
+              <span className="text-xs font-black uppercase text-black">Media Kit</span>
+              <span className="text-[10px] font-bold text-black/60 mt-0.5">Reach stats &amp; rates</span>
             </Link>
 
             <Link
-              href="/dashboard/editor"
+              href={`/dashboard/editor${pageQuery ? `${pageQuery}&add=contactForm` : "?add=contactForm"}`}
               className="group flex flex-col p-3.5 rounded-2xl border-2 border-black bg-[#FAF8F5] hover:bg-[#FF6B8B] shadow-[2.5px_2.5px_0px_0px_#000000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3.5px_3.5px_0px_0px_#000000] transition-all duration-140"
             >
               <div className="h-9 w-9 rounded-xl border-2 border-black bg-white flex items-center justify-center text-black mb-2 shadow-[1.5px_1.5px_0px_0px_#000000]">

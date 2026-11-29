@@ -10,34 +10,51 @@ import {
   Youtube,
   Instagram,
   Music,
+  Music2,
+  Tv2,
+  MessageCircle,
+  Send,
+  AtSign,
+  Cloud,
+  BookOpen,
+  Coffee,
+  Heart,
+  Layers,
+  Figma,
   Plus,
   Trash2,
 } from "lucide-react";
 import type { WidgetDefinition, WidgetEditorProps, WidgetRendererProps } from "../types";
 import { sanitizeUrl } from "../security";
 
-export type SocialPlatform =
-  | "github"
-  | "twitter"
-  | "linkedin"
-  | "youtube"
-  | "instagram"
-  | "email"
-  | "spotify"
-  | "website";
+export const SOCIAL_PLATFORMS = [
+  "github",
+  "twitter",
+  "linkedin",
+  "youtube",
+  "instagram",
+  "tiktok",
+  "twitch",
+  "discord",
+  "threads",
+  "bluesky",
+  "substack",
+  "dribbble",
+  "behance",
+  "whatsapp",
+  "telegram",
+  "patreon",
+  "kofi",
+  "spotify",
+  "email",
+  "website",
+] as const;
+
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
 const socialItemSchema = z.object({
   id: z.string(),
-  platform: z.enum([
-    "github",
-    "twitter",
-    "linkedin",
-    "youtube",
-    "instagram",
-    "email",
-    "spotify",
-    "website",
-  ]),
+  platform: z.enum(SOCIAL_PLATFORMS),
   url: z.string().trim().min(1),
 });
 
@@ -53,15 +70,30 @@ export const socialLinksSettingsSchema = z.object({
 export type SocialLinksContent = z.infer<typeof socialLinksContentSchema>;
 export type SocialLinksSettings = z.infer<typeof socialLinksSettingsSchema>;
 
-const PLATFORM_ICONS: Record<SocialPlatform, React.ComponentType<{ className?: string }>> = {
-  github: Github,
-  twitter: Twitter,
-  linkedin: Linkedin,
-  youtube: Youtube,
-  instagram: Instagram,
-  email: Mail,
-  spotify: Music,
-  website: Globe,
+const PLATFORM_META: Record<
+  SocialPlatform,
+  { label: string; Icon: React.ComponentType<{ className?: string }> }
+> = {
+  github: { label: "GitHub", Icon: Github },
+  twitter: { label: "X / Twitter", Icon: Twitter },
+  linkedin: { label: "LinkedIn", Icon: Linkedin },
+  youtube: { label: "YouTube", Icon: Youtube },
+  instagram: { label: "Instagram", Icon: Instagram },
+  tiktok: { label: "TikTok", Icon: Music2 },
+  twitch: { label: "Twitch", Icon: Tv2 },
+  discord: { label: "Discord", Icon: MessageCircle },
+  threads: { label: "Threads", Icon: AtSign },
+  bluesky: { label: "Bluesky", Icon: Cloud },
+  substack: { label: "Substack", Icon: BookOpen },
+  dribbble: { label: "Dribbble", Icon: Figma },
+  behance: { label: "Behance", Icon: Layers },
+  whatsapp: { label: "WhatsApp", Icon: MessageCircle },
+  telegram: { label: "Telegram", Icon: Send },
+  patreon: { label: "Patreon", Icon: Heart },
+  kofi: { label: "Ko-fi", Icon: Coffee },
+  spotify: { label: "Spotify", Icon: Music },
+  email: { label: "Email", Icon: Mail },
+  website: { label: "Website", Icon: Globe },
 };
 
 function SocialLinksEditor({
@@ -119,16 +151,13 @@ function SocialLinksEditor({
                 onChange={(e) =>
                   updateSocial(idx, { platform: e.target.value as SocialPlatform })
                 }
-                className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none capitalize"
+                className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none"
               >
-                <option value="github">GitHub</option>
-                <option value="twitter">X / Twitter</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="youtube">YouTube</option>
-                <option value="instagram">Instagram</option>
-                <option value="spotify">Spotify</option>
-                <option value="email">Email</option>
-                <option value="website">Website</option>
+                {SOCIAL_PLATFORMS.map((p) => (
+                  <option key={p} value={p}>
+                    {PLATFORM_META[p].label}
+                  </option>
+                ))}
               </select>
 
               <button
@@ -211,16 +240,17 @@ function SocialLinksRenderer({
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 py-2">
       {content.links.map((link) => {
-        const Icon = PLATFORM_ICONS[link.platform] || Globe;
+        const meta = PLATFORM_META[link.platform] || PLATFORM_META.website;
+        const Icon = meta.Icon;
         const safeHref =
           link.platform === "email" && !link.url.startsWith("mailto:")
             ? `mailto:${link.url.replace(/^@/, "")}`
             : sanitizeUrl(link.url);
 
         const iconButton = (
-          <div className={containerClasses}>
+          <div className={containerClasses} title={meta.label}>
             <Icon className={iconSizeClasses} />
-            <span className="sr-only">{link.platform}</span>
+            <span className="sr-only">{meta.label}</span>
           </div>
         );
 
@@ -232,6 +262,7 @@ function SocialLinksRenderer({
           <a
             key={link.id}
             href={safeHref}
+            data-link-label={meta.label}
             target={link.platform === "email" ? undefined : "_blank"}
             rel={link.platform === "email" ? undefined : "noopener noreferrer"}
             className="focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-text rounded-lg"
@@ -247,7 +278,7 @@ function SocialLinksRenderer({
 export const socialLinksWidget: WidgetDefinition<SocialLinksContent, SocialLinksSettings> = {
   type: "socialLinks",
   name: "Social Links",
-  description: "Monochrome icon row with accessible tap targets for socials.",
+  description: "20+ platform icons with accessible tap targets and pill/card styles.",
   category: "social",
   icon: Share2,
   schemaVersion: 1,

@@ -6,9 +6,9 @@ import {
 } from "@/modules/widgets/registry";
 
 describe("Widget Registry & Schema Validation", () => {
-  it("registers all 15 initial widget definitions", () => {
+  it("registers all widget definitions including Linktree/Campsite/Beacons parity widgets", () => {
     const registeredTypes = Object.keys(WIDGET_REGISTRY);
-    expect(registeredTypes.length).toBe(15);
+    expect(registeredTypes.length).toBe(23);
     expect(registeredTypes).toContain("profileHeader");
     expect(registeredTypes).toContain("linkButton");
     expect(registeredTypes).toContain("linkGroup");
@@ -24,6 +24,14 @@ describe("Widget Registry & Schema Validation", () => {
     expect(registeredTypes).toContain("testimonials");
     expect(registeredTypes).toContain("contactForm");
     expect(registeredTypes).toContain("customEmbed");
+    expect(registeredTypes).toContain("faq");
+    expect(registeredTypes).toContain("countdown");
+    expect(registeredTypes).toContain("banner");
+    expect(registeredTypes).toContain("newsletter");
+    expect(registeredTypes).toContain("tipJar");
+    expect(registeredTypes).toContain("digitalProduct");
+    expect(registeredTypes).toContain("booking");
+    expect(registeredTypes).toContain("mediaKit");
   });
 
   it("validates and parses default widget contents correctly", () => {

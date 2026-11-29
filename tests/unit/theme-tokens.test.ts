@@ -90,4 +90,28 @@ describe("Theme System & Clean Theme Verification", () => {
     expect(terminalVars["--text"]).not.toBe(cleanVars["--text"]);
     expect(terminalVars["--accent"]).not.toBe(cleanVars["--accent"]);
   });
+
+  it("applies customBg, customText, customAccent, customRadius, customSpacing, fontPairing, and colorMode overrides", () => {
+    const customVars = resolveTheme("clean", {
+      customBg: "#101014",
+      customText: "#f8fafc",
+      customAccent: "#ffe600",
+      customRadius: "20px",
+      customSpacing: "24px",
+      fontPairing: "mono",
+    }) as Record<string, string>;
+
+    expect(customVars["--bg"]).toBe("#101014");
+    expect(customVars["--text"]).toBe("#f8fafc");
+    expect(customVars["--accent"]).toBe("#ffe600");
+    expect(customVars["--radius"]).toBe("20px");
+    expect(customVars["--space-widget"]).toBe("24px");
+    expect(customVars["--font-sans"]).toContain("JetBrains Mono");
+
+    const darkCleanVars = resolveTheme("clean", {
+      colorMode: "dark",
+    }) as Record<string, string>;
+    expect(darkCleanVars["--bg"]).toBe("#0b0b0c");
+    expect(darkCleanVars["--text"]).toBe("#f5f5f7");
+  });
 });

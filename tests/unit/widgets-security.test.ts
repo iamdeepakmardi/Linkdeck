@@ -33,6 +33,9 @@ describe("Widget Security Sanitization", () => {
     expect(isAllowedEmbedUrl("https://vimeo.com/76979871")).toBe(true);
     expect(isAllowedEmbedUrl("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT")).toBe(true);
     expect(isAllowedEmbedUrl("https://www.loom.com/share/abc1234567890")).toBe(true);
+    expect(isAllowedEmbedUrl("https://cal.com/alex/30min")).toBe(true);
+    expect(isAllowedEmbedUrl("https://tally.so/r/w7xYz")).toBe(true);
+    expect(isAllowedEmbedUrl("https://www.figma.com/file/abc123/Design")).toBe(true);
 
     // Reject unapproved domains
     expect(isAllowedEmbedUrl("https://malicious-site.com/frame")).toBe(false);

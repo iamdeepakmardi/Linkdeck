@@ -27,6 +27,9 @@ export const themeCustomizationSchema = z.object({
   customAccent: z.string().regex(hexColorRegex, "Invalid hex color").optional().or(z.literal("")),
   customRadius: z.enum(["0px", "4px", "6px", "8px", "12px", "16px", "20px", "28px"]).optional(),
   customSpacing: z.enum(["12px", "16px", "20px", "24px"]).optional(),
+  fontPairing: z.enum(["theme", "sans", "serif", "mono"]).optional(),
+  buttonStyle: z.enum(["theme", "outline", "solid", "soft", "pill", "brutal"]).optional(),
+  colorMode: z.enum(["theme", "light", "dark"]).optional(),
 });
 
 export type ThemeCustomizationInput = z.infer<typeof themeCustomizationSchema>;

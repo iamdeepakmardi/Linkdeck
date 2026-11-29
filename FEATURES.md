@@ -97,7 +97,7 @@ Legend: [ ] todo · [~] implemented (not yet verified on a deployed preview) · 
 - [x] Unit tests for schemas, validation, migrations, aggregation — E4: 20 pass / 0 fail
 - [~] Integration tests for data access + authorization isolation — authorization invariants covered by unit tests E4; DB integration tests blocked by ADR-009
 - [~] Playwright E2E for the primary user journey — test file exists at tests/e2e/user-journey.spec.ts; missing: test execution against BASE_URL
-- [x] Workers-runtime verification in CI — E8: https://github.com/belikedeep/Linkdeck/actions/runs/36828627569 — Verify & Test (2m8s): all steps green (typecheck, lint, test, build:worker, confirm worker.js). Deploy job removed until CLOUDFLARE_API_TOKEN secret is configured
+- [x] Workers-runtime verification in CI — E8: https://github.com/iamdeepakmardi/Linkdeck/actions/runs/36828627569 — Verify & Test (2m8s): all steps green (typecheck, lint, test, build:worker, confirm worker.js). Deploy job removed until CLOUDFLARE_API_TOKEN secret is configured
 - [~] Rate limiting + CSP + security headers verified — Turnstile on form, security headers in middleware; missing: live curl security header audit
 - [~] Accessibility audit (WCAG 2.1 AA) on editor + public page (missing: axe-core audit against preview)
 - [~] Performance budget measured and met (missing: Lighthouse audit against preview)
@@ -296,7 +296,7 @@ will be pasted here once a push to `main` triggers it.
 ### E8 — GitHub Actions CI (Workers-runtime verification in CI)
 
 ```
-Run URL: https://github.com/belikedeep/Linkdeck/actions/runs/36828024265
+Run URL: https://github.com/iamdeepakmardi/Linkdeck/actions/runs/36828024265
 Commit:  ef65e3181025945a8c32a6fb7d14efeaa1d6843c
 Branch:  main
 Trigger: push
@@ -339,7 +339,7 @@ Verify & Test job (the real CI gate) was fully green:
 ### E8-final — Green CI run (Verify & Test only, deploy job removed)
 
 ```
-Run URL:  https://github.com/belikedeep/Linkdeck/actions/runs/36828627569
+Run URL:  https://github.com/iamdeepakmardi/Linkdeck/actions/runs/36828627569
 Commit:   b89a66b (fix(ci): remove deploy job — secrets context invalid in job-level if)
 Branch:   main
 Trigger:  push

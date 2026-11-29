@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, registerSchema, resetPasswordSchema } from "./schema";
+import { usernameSchema } from "@/modules/profile/schema";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "./user";
 
@@ -53,6 +54,15 @@ export async function signUpAction(
     name: formData.get("name"),
   };
 
+  const rawClaimedUsername = formData.get("claimed_username");
+  let claimedUsername: string | undefined;
+  if (typeof rawClaimedUsername === "string" && rawClaimedUsername.trim() !== "") {
+    const parsedUsername = usernameSchema.safeParse(rawClaimedUsername);
+    if (parsedUsername.success) {
+      claimedUsername = parsedUsername.data;
+    }
+  }
+
   const validation = registerSchema.safeParse(rawData);
   if (!validation.success) {
     return { error: validation.error.errors[0]?.message || "Invalid input" };
@@ -67,6 +77,7 @@ export async function signUpAction(
     options: {
       data: {
         name,
+        ...(claimedUsername ? { claimed_username: claimedUsername } : {}),
       },
     },
   });
@@ -123,5 +134,33 @@ export async function resetPasswordAction(
   return {
     success: true,
     message: "Password reset link sent! Please check your email inbox.",
+  };
+}
+
+export async function updatePasswordAction(
+  _prevState: AuthActionResult | null,
+  formData: FormData
+): Promise<AuthActionResult> {
+  const password = formData.get("password");
+  const confirmPassword = formData.get("confirmPassword");
+
+  if (typeof password !== "string" || password.length < 6) {
+    return { error: "Password must be at least 6 characters." };
+  }
+
+  if (password !== confirmPassword) {
+    return { error: "Passwords do not match." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return {
+    success: true,
+    message: "Password updated successfully! You can continue to your dashboard.",
   };
 }

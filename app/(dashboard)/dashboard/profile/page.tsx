@@ -11,23 +11,35 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function ProfileSettingsPage() {
+export default async function ProfileSettingsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ pageId?: string }>;
+}) {
   const { dbUser } = await requireUser();
+  const resolvedParams = searchParams ? await searchParams : {};
 
-  const page = await db.page.findFirst({
+  const pages = await db.page.findMany({
     where: { user_id: dbUser.id },
+    orderBy: [{ is_primary: "desc" }, { created_at: "asc" }],
   });
+  const page =
+    (resolvedParams?.pageId && pages.find((p) => p.id === resolvedParams.pageId)) ||
+    pages[0];
 
   const initialData = {
     pageId: page?.id || "",
     name: dbUser.name || "",
     avatar: dbUser.avatar || "",
-    bio: page?.description || "",
+    bio: page?.bio || "",
     username: page?.username || dbUser.email.split("@")[0],
     title: page?.title || "",
     seoDescription: page?.description || "",
     theme: page?.theme || "clean",
     published: page?.published || false,
+    hideBranding: page?.hide_branding || false,
+    customDomain: page?.custom_domain || "",
+    customDomainVerified: page?.custom_domain_verified || false,
   };
 
   return (

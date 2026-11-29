@@ -24,6 +24,9 @@ interface ProfileEditorProps {
     seoDescription: string;
     theme: string;
     published: boolean;
+    hideBranding?: boolean;
+    customDomain?: string;
+    customDomainVerified?: boolean;
   };
 }
 
@@ -34,6 +37,46 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   );
 
   const [published, setPublished] = useState(initialData.published);
+  const [hideBranding, setHideBranding] = useState(Boolean(initialData.hideBranding));
+  const [customDomain, setCustomDomain] = useState(initialData.customDomain || "");
+  const [domainVerified, setDomainVerified] = useState(Boolean(initialData.customDomainVerified));
+  const [domainStatus, setDomainStatus] = useState<string | null>(null);
+  const [verifyingDomain, setVerifyingDomain] = useState(false);
+
+  const handleVerifyDomain = async () => {
+    if (!customDomain.trim()) return;
+    setVerifyingDomain(true);
+    setDomainStatus(null);
+    try {
+      const res = await fetch("/api/domains/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pageId: initialData.pageId, domain: customDomain }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        verified?: boolean;
+        domain?: string;
+        cnameTarget?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setDomainStatus(data.error || "Verification failed.");
+      } else {
+        setCustomDomain(data.domain || customDomain);
+        setDomainVerified(Boolean(data.verified));
+        setDomainStatus(
+          data.verified
+            ? `Verified! ${data.domain} is live.`
+            : `Saved ${data.domain}. Point CNAME to ${data.cnameTarget} and re-verify.`
+        );
+      }
+    } catch {
+      setDomainStatus("Network error verifying domain.");
+    } finally {
+      setVerifyingDomain(false);
+    }
+  };
   const [currentUsername, setCurrentUsername] = useState(initialData.username);
   const [avatarPreview, setAvatarPreview] = useState(initialData.avatar);
   const [isPublishPending, startPublishTransition] = useTransition();
@@ -285,8 +328,79 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
           </div>
         </div>
 
-        {/* Hidden Theme Field (handled in themes editor) */}
+        {/* Hidden Theme, Page ID & Branding Fields */}
+        <input type="hidden" name="pageId" value={initialData.pageId} />
         <input type="hidden" name="theme" value={initialData.theme} />
+        <input type="hidden" name="hideBranding" value={String(hideBranding)} />
+
+        <div className="border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000] flex items-center justify-between gap-4">
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-wide text-black">
+              Hide &ldquo;Built with Linkdeck&rdquo; Footer
+            </h4>
+            <p className="text-xs font-medium text-neutral-600 mt-0.5">
+              Present a completely white-label personal site without platform branding.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHideBranding(!hideBranding)}
+            aria-label="Toggle hide branding"
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-black transition-colors ${
+              hideBranding ? "bg-[#A6FAE2]" : "bg-neutral-200"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-black transition-transform mt-0.5 ${
+                hideBranding ? "translate-x-5" : "translate-x-0.5"
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Custom Domain Card */}
+        <div className="border-3 border-black bg-white p-5 shadow-[4px_4px_0px_#000] space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-xs font-black uppercase tracking-wide text-black">
+                Custom Domain (CNAME)
+              </h4>
+              <p className="text-xs font-medium text-neutral-600 mt-0.5">
+                Connect your own domain (e.g. links.yourdomain.com) via Cloudflare CNAME.
+              </p>
+            </div>
+            {customDomain && (
+              <span
+                className={`border border-black px-2 py-0.5 text-[10px] font-mono font-black uppercase ${
+                  domainVerified ? "bg-[#A6FAE2]" : "bg-[#FFE600]"
+                }`}
+              >
+                {domainVerified ? "Verified" : "Pending DNS"}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={customDomain}
+              onChange={(e) => setCustomDomain(e.target.value)}
+              placeholder="links.yourdomain.com"
+              className="flex-1 border-2 border-black bg-[#FAF8F5] px-3 py-2 text-xs font-mono text-black focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleVerifyDomain}
+              disabled={verifyingDomain || !customDomain.trim()}
+              className="border-2 border-black bg-[#A6FAE2] px-4 py-2 text-xs font-black uppercase shadow-[2px_2px_0px_#000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:opacity-50 cursor-pointer"
+            >
+              {verifyingDomain ? "Checking DNS..." : "Save & Verify DNS"}
+            </button>
+          </div>
+          {domainStatus && (
+            <p className="text-xs font-mono text-neutral-700">{domainStatus}</p>
+          )}
+        </div>
 
         {/* Submit Button */}
         <div className="flex items-center justify-end gap-3 pt-2">

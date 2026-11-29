@@ -93,7 +93,7 @@ Linkdeck is a fast, developer-friendly, and extensible link-in-bio platform that
 
 ### 2. Clone and Install
 ```bash
-git clone https://github.com/belikedeep/Linkdeck.git
+git clone https://github.com/iamdeepakmardi/Linkdeck.git
 cd Linkdeck
 
 # Install strictly with Bun

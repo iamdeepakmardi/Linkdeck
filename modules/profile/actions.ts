@@ -32,6 +32,8 @@ export async function updateProfileSettingsAction(
     seoDescription: formData.get("seoDescription") || "",
     theme: formData.get("theme") || "clean",
   };
+  const requestedPageId = formData.get("pageId") as string | null;
+  const hideBranding = formData.get("hideBranding") === "true";
 
   const validation = profileSettingsSchema.safeParse(rawData);
   if (!validation.success) {
@@ -43,9 +45,12 @@ export async function updateProfileSettingsAction(
   const { name, avatar, bio, username, title, seoDescription, theme } =
     validation.data;
 
-  // Retrieve user's current page
+  // Retrieve user's current page (matching pageId when provided)
   const page = await db.page.findFirst({
-    where: { user_id: dbUser.id },
+    where: {
+      user_id: dbUser.id,
+      ...(requestedPageId ? { id: requestedPageId } : {}),
+    },
   });
 
   if (!page) {
@@ -89,6 +94,7 @@ export async function updateProfileSettingsAction(
             ...content,
             name: name || content.name,
             avatarUrl: avatar || content.avatarUrl,
+            ...(bio !== undefined ? { bio } : {}),
           } as unknown as Prisma.InputJsonValue,
         },
       });
@@ -99,8 +105,10 @@ export async function updateProfileSettingsAction(
       data: {
         username,
         title: title || `${name}'s Linkdeck`,
-        description: seoDescription || bio || null,
+        bio: bio || null,
+        description: seoDescription || null,
         theme,
+        hide_branding: hideBranding,
       },
     });
   });

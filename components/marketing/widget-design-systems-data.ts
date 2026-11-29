@@ -58,9 +58,9 @@ export const WIDGET_DESIGN_SYSTEMS: WidgetDesignSystem[] = [
     sample: {
       title: "EXPLORE DESIGN REPOSITORY",
       subtitle: "14 Production Starters & System Tokens",
-      slug: "GITHUB // belikedeep",
+      slug: "GITHUB // iamdeepakmardi",
       badge: "LIVE REPO",
-      url: "https://github.com/belikedeep/Linkdeck",
+      url: "https://github.com/iamdeepakmardi/Linkdeck",
     },
   },
 

@@ -73,6 +73,58 @@ export const ALLOWED_EMBED_PROVIDERS: EmbedProvider[] = [
     pattern: /(?:https?:\/\/)?(?:www\.)?loom\.com\/share\/([a-zA-Z0-9]+)/,
     getEmbedUrl: (match) => `https://www.loom.com/embed/${match[1]}`,
   },
+  {
+    name: "Cal.com",
+    pattern: /^(?:https?:\/\/)?cal\.com\/([a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*)/,
+    getEmbedUrl: (match) => `https://cal.com/${match[1]}?embed=true`,
+  },
+  {
+    name: "Calendly",
+    pattern: /^(?:https?:\/\/)?(?:www\.)?calendly\.com\/([a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]*)?)/,
+    getEmbedUrl: (match) =>
+      `https://calendly.com/${match[1]}?embed_domain=linkdeck.dev&embed_type=Inline`,
+  },
+  {
+    name: "SavvyCal",
+    pattern: /^(?:https?:\/\/)?savvycal\.com\/([a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]*)?)/,
+    getEmbedUrl: (match) => `https://savvycal.com/${match[1]}?embed=1`,
+  },
+  {
+    name: "Tally",
+    pattern: /^(?:https?:\/\/)?tally\.so\/r\/([a-zA-Z0-9]+)/,
+    getEmbedUrl: (match) =>
+      `https://tally.so/embed/${match[1]}?alignLeft=1&hideTitle=1&transparentBackground=1`,
+  },
+  {
+    name: "Typeform",
+    pattern: /^(?:https?:\/\/)?(?:www\.)?typeform\.com\/to\/([a-zA-Z0-9]+)/,
+    getEmbedUrl: (match) =>
+      `https://form.typeform.com/to/${match[1]}?typeform-embed=embed-widget`,
+  },
+  {
+    name: "Google Forms",
+    pattern: /^(?:https?:\/\/)?docs\.google\.com\/forms\/d\/e\/([a-zA-Z0-9_-]+)\/viewform/,
+    getEmbedUrl: (match) =>
+      `https://docs.google.com/forms/d/e/${match[1]}/viewform?embedded=true`,
+  },
+  {
+    name: "Figma",
+    pattern: /^(?:https?:\/\/)?(?:www\.)?figma\.com\/(file|proto|board)\/([a-zA-Z0-9]+)/,
+    getEmbedUrl: (match) =>
+      `https://www.figma.com/embed?embed_host=linkdeck&url=${encodeURIComponent(match[0])}`,
+  },
+  {
+    name: "Apple Music",
+    pattern: /^(?:https?:\/\/)?music\.apple\.com\/([a-z]{2})\/([a-z-]+)\/([^/]+)\/([0-9]+)/,
+    getEmbedUrl: (match) =>
+      `https://embed.music.apple.com/${match[1]}/${match[2]}/${encodeURIComponent(match[3])}/${match[4]}`,
+  },
+  {
+    name: "CodePen",
+    pattern: /^(?:https?:\/\/)?(?:www\.)?codepen\.io\/([a-zA-Z0-9_-]+)\/(?:pen|full|embed)\/([a-zA-Z0-9]+)/,
+    getEmbedUrl: (match) =>
+      `https://codepen.io/${match[1]}/embed/${match[2]}?height=400&theme-id=dark&default-tab=result`,
+  },
 ];
 
 /**

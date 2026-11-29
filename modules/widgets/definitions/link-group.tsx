@@ -186,6 +186,7 @@ function LinkGroupRenderer({
             <a
               key={link.id}
               href={safeHref}
+              data-link-label={link.title}
               target="_blank"
               rel="noopener noreferrer"
               className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-text rounded-[var(--radius,12px)]"

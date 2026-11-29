@@ -15,7 +15,11 @@ test.describe("Linkdeck End-to-End User Journey", () => {
     await expect(page.locator("input[name='email']")).toBeVisible();
     await expect(page.locator("input[name='password']")).toBeVisible();
 
-    await page.goto("/register");
+    await page.goto("/register?username=testcreator");
+    await expect(page.locator("input[name='email']")).toBeVisible();
+    await expect(page.locator("input[name='claimed_username']")).toHaveValue("testcreator");
+
+    await page.goto("/reset");
     await expect(page.locator("input[name='email']")).toBeVisible();
   });
 

@@ -9,6 +9,8 @@ import {
   validateWidgetContent,
   validateWidgetSettings,
 } from "@/modules/widgets/registry";
+import { isWidgetActiveAt } from "@/modules/widgets/lifecycle";
+import { GatedWidgetShell } from "@/components/widgets/gated-widget-shell";
 import { resolveTheme, getThemeAtmosphereClasses } from "@/modules/themes/tokens";
 
 interface PublicPageProps {
@@ -116,29 +118,43 @@ export default async function PublicPage({ params }: PublicPageProps) {
     );
   }
 
+  const customization = (page.customization as Record<string, string | undefined>) || {};
+
+  const activeWidgets = page.widgets.filter((w) => isWidgetActiveAt(w));
+
   return (
     <main
       data-theme={page.theme || "clean"}
-      style={resolveTheme(page.theme, (page.customization as any) || undefined)}
+      data-button-style={customization.buttonStyle || "theme"}
+      style={resolveTheme(page.theme, customization)}
       className={`min-h-screen px-4 py-12 transition-colors selection:bg-theme-text selection:text-theme-bg noise-bg ${getThemeAtmosphereClasses(
         page.theme
       )}`}
     >
       <AnalyticsBeacon pageId={page.id} />
       <div className="mx-auto w-full max-w-[var(--max-width,640px)] flex flex-col items-center">
-        {/* Render widgets in configured order */}
-        <div className="w-full flex flex-col gap-8">
-          {page.widgets.length === 0 ? (
-            <div className="rounded-2xl border border-theme-border bg-theme-bg-subtle p-8 text-center text-xs text-theme-text-muted">
+        {/* Render widgets in configured order (2-column Bento grid on md+) */}
+        <div
+          className="w-full grid grid-cols-1 md:grid-cols-2"
+          style={{ gap: "var(--space-widget, 20px)" }}
+        >
+          {activeWidgets.length === 0 ? (
+            <div className="md:col-span-2 rounded-2xl border border-theme-border bg-theme-bg-subtle p-8 text-center text-xs text-theme-text-muted">
               No content published yet.
             </div>
           ) : (
-            page.widgets.map((widget) => {
+            activeWidgets.map((widget) => {
               const def = getWidgetDefinition(widget.type);
               if (!def) {
                 // Gracefully skip unknown widget types (§6)
                 return null;
               }
+
+              const rawSettings = (widget.settings as Record<string, unknown>) || {};
+              const gateType = rawSettings._gateType as string | undefined;
+              const gateLabel = rawSettings._gateLabel as string | undefined;
+              const colSpanClass =
+                rawSettings._width === "half" ? "md:col-span-1" : "md:col-span-2";
 
               const validContent = validateWidgetContent(
                 widget.type,
@@ -147,9 +163,51 @@ export default async function PublicPage({ params }: PublicPageProps) {
               );
               const validSettings = validateWidgetSettings(widget.type, widget.settings);
 
+              if (gateType === "passcode") {
+                return (
+                  <div
+                    key={widget.id}
+                    data-widget-id={widget.id}
+                    className={`w-full ${colSpanClass}`}
+                  >
+                    <GatedWidgetShell
+                      widgetId={widget.id}
+                      pageId={widget.page_id}
+                      widgetType={widget.type}
+                      gateType="passcode"
+                      gateLabel={gateLabel}
+                    />
+                  </div>
+                );
+              }
+
+              if (gateType === "age18") {
+                return (
+                  <div
+                    key={widget.id}
+                    data-widget-id={widget.id}
+                    className={`w-full ${colSpanClass}`}
+                  >
+                    <GatedWidgetShell
+                      widgetId={widget.id}
+                      pageId={widget.page_id}
+                      widgetType={widget.type}
+                      gateType="age18"
+                      gateLabel={gateLabel}
+                      content={validContent}
+                      settings={validSettings}
+                    />
+                  </div>
+                );
+              }
+
               const RendererComponent = def.Renderer;
               return (
-                <div key={widget.id} data-widget-id={widget.id} className="w-full">
+                <div
+                  key={widget.id}
+                  data-widget-id={widget.id}
+                  className={`w-full ${colSpanClass}`}
+                >
                   <RendererComponent
                     content={validContent}
                     settings={validSettings}
@@ -163,17 +221,19 @@ export default async function PublicPage({ params }: PublicPageProps) {
           )}
         </div>
 
-        {/* Sleek Creator Pill Footer */}
-        <footer className="mt-16 text-center flex flex-col items-center gap-3">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 rounded-full border border-theme-border/60 bg-theme-bg-subtle/80 px-4 py-1.5 text-xs font-mono text-theme-text-muted hover:text-theme-text hover:border-theme-text/40 shadow-sm transition-all duration-140 ease-out"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-purple-500 group-hover:scale-125 transition-transform" />
-            <span>Built with <strong className="font-semibold text-theme-text">Linkdeck</strong></span>
-            <span className="text-[10px] text-theme-text-muted group-hover:translate-x-0.5 transition-transform">→</span>
-          </Link>
-        </footer>
+        {/* Sleek Creator Pill Footer (respects hide_branding) */}
+        {!page.hide_branding && (
+          <footer className="mt-16 text-center flex flex-col items-center gap-3">
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-2 rounded-full border border-theme-border/60 bg-theme-bg-subtle/80 px-4 py-1.5 text-xs font-mono text-theme-text-muted hover:text-theme-text hover:border-theme-text/40 shadow-sm transition-all duration-140 ease-out"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-purple-500 group-hover:scale-125 transition-transform" />
+              <span>Built with <strong className="font-semibold text-theme-text">Linkdeck</strong></span>
+              <span className="text-[10px] text-theme-text-muted group-hover:translate-x-0.5 transition-transform">→</span>
+            </Link>
+          </footer>
+        )}
       </div>
     </main>
   );

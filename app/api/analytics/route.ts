@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import { detectDeviceType } from "@/modules/analytics/attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -8,11 +9,14 @@ const analyticsPayloadSchema = z.object({
   page_id: z.string().uuid(),
   widget_id: z.string().uuid().optional().nullable(),
   event_type: z.enum(["view", "click"]).default("view"),
+  target_url: z.string().trim().max(1024).optional(),
+  item_label: z.string().trim().max(120).optional(),
+  referrer_domain: z.string().trim().max(128).optional(),
+  utm_source: z.string().trim().max(64).optional(),
+  utm_medium: z.string().trim().max(64).optional(),
+  utm_campaign: z.string().trim().max(128).optional(),
 });
 
-/**
- * Creates a rotating, privacy-preserving daily hash for unique visitor estimation without storing raw IPs (§13).
- */
 async function generateVisitorHash(
   ip: string,
   userAgent: string
@@ -29,11 +33,13 @@ async function generateVisitorHash(
 
 export async function POST(request: Request) {
   try {
-    // Respect Do-Not-Track and Global Privacy Control headers
     const dnt = request.headers.get("do-not-track");
     const gpc = request.headers.get("sec-gpc");
     if (dnt === "1" || gpc === "1") {
-      return NextResponse.json({ ok: true, dnt: true }, { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json(
+        { ok: true, dnt: true },
+        { headers: { "Cache-Control": "no-store" } }
+      );
     }
 
     let json: unknown = null;
@@ -50,26 +56,48 @@ export async function POST(request: Request) {
     const validation = analyticsPayloadSchema.safeParse(json);
 
     if (!validation.success) {
-      return NextResponse.json({ error: "Invalid analytics payload" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid analytics payload" },
+        { status: 400 }
+      );
     }
 
-    const { page_id, widget_id, event_type } = validation.data;
+    const {
+      page_id,
+      widget_id,
+      event_type,
+      target_url,
+      item_label,
+      referrer_domain,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+    } = validation.data;
 
     const ip =
       request.headers.get("cf-connecting-ip") ||
       request.headers.get("x-forwarded-for")?.split(",")[0] ||
       "127.0.0.1";
     const userAgent = request.headers.get("user-agent") || "";
+    const country = request.headers.get("cf-ipcountry")?.slice(0, 8) || null;
+    const deviceType = detectDeviceType(userAgent);
 
     const visitorIdentifier = await generateVisitorHash(ip, userAgent);
 
-    // Write to PostgreSQL
     await db.analyticsEvent.create({
       data: {
         page_id,
         widget_id: widget_id || null,
         event_type,
         visitor_identifier: visitorIdentifier,
+        target_url: target_url || null,
+        item_label: item_label || null,
+        referrer_domain: referrer_domain || null,
+        utm_source: utm_source || null,
+        utm_medium: utm_medium || null,
+        utm_campaign: utm_campaign || null,
+        country,
+        device_type: deviceType,
       },
     });
 
@@ -82,7 +110,6 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
-    // Never fail loudly or block visitors
     console.error("[Analytics Ingest Error]", error);
     return NextResponse.json({ ok: false }, { status: 200 });
   }

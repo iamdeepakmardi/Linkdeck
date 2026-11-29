@@ -4,6 +4,7 @@ import { requireUser } from "@/modules/auth/user";
 import { db } from "@/lib/db";
 import { getWidgetDefinition, validateWidgetContent, validateWidgetSettings } from "./registry";
 import { purgePublicPageCache } from "@/lib/cache";
+import { hashGatePasscode } from "./lifecycle";
 import type { Prisma } from "@prisma/client";
 
 async function verifyPageOwnership(pageId: string, userId: string) {
@@ -62,7 +63,11 @@ export async function updateWidgetAction(
   pageId: string,
   widgetId: string,
   rawContent: unknown,
-  rawSettings: unknown
+  rawSettings: unknown,
+  lifecycle?: {
+    scheduled_start?: string | null;
+    scheduled_end?: string | null;
+  }
 ) {
   const { dbUser } = await requireUser();
   const page = await verifyPageOwnership(pageId, dbUser.id);
@@ -75,20 +80,74 @@ export async function updateWidgetAction(
     return { error: "Widget not found or unauthorized." };
   }
 
-  // Validate server-side
+  // Validate server-side widget-specific fields, while preserving shared lifecycle/layout settings
   const validContent = validateWidgetContent(
     existingWidget.type,
     rawContent,
     existingWidget.schema_version
   );
-  const validSettings = validateWidgetSettings(existingWidget.type, rawSettings);
+  const validSettings = validateWidgetSettings<Record<string, unknown>>(
+    existingWidget.type,
+    rawSettings
+  );
+
+  // Merge shared cross-widget settings (gating & layout width)
+  const rawSettingsObj =
+    rawSettings && typeof rawSettings === "object"
+      ? (rawSettings as Record<string, unknown>)
+      : {};
+  const prevSettingsObj =
+    existingWidget.settings && typeof existingWidget.settings === "object"
+      ? (existingWidget.settings as Record<string, unknown>)
+      : {};
+
+  const mergedSettings: Record<string, unknown> = { ...validSettings };
+  if (rawSettingsObj._width === "half" || rawSettingsObj._width === "full") {
+    mergedSettings._width = rawSettingsObj._width;
+  }
+  if (
+    rawSettingsObj._gateType === "none" ||
+    rawSettingsObj._gateType === "age18" ||
+    rawSettingsObj._gateType === "passcode"
+  ) {
+    mergedSettings._gateType = rawSettingsObj._gateType;
+  }
+  if (typeof rawSettingsObj._gateLabel === "string") {
+    mergedSettings._gateLabel = rawSettingsObj._gateLabel.slice(0, 120);
+  }
+  if (typeof rawSettingsObj._gatePasscode === "string" && rawSettingsObj._gatePasscode.trim()) {
+    mergedSettings._gatePasscodeHash = await hashGatePasscode(
+      rawSettingsObj._gatePasscode.trim(),
+      widgetId
+    );
+  } else if (
+    mergedSettings._gateType === "passcode" &&
+    typeof prevSettingsObj._gatePasscodeHash === "string"
+  ) {
+    mergedSettings._gatePasscodeHash = prevSettingsObj._gatePasscodeHash;
+  }
+
+  const updateData: Prisma.WidgetUpdateInput = {
+    content: validContent as Prisma.InputJsonValue,
+    settings: mergedSettings as Prisma.InputJsonValue,
+  };
+
+  if (lifecycle) {
+    if (lifecycle.scheduled_start !== undefined) {
+      updateData.scheduled_start = lifecycle.scheduled_start
+        ? new Date(lifecycle.scheduled_start)
+        : null;
+    }
+    if (lifecycle.scheduled_end !== undefined) {
+      updateData.scheduled_end = lifecycle.scheduled_end
+        ? new Date(lifecycle.scheduled_end)
+        : null;
+    }
+  }
 
   const updated = await db.widget.update({
     where: { id: widgetId },
-    data: {
-      content: validContent as Prisma.InputJsonValue,
-      settings: validSettings as Prisma.InputJsonValue,
-    },
+    data: updateData,
   });
 
   if (page.published) {

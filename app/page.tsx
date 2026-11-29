@@ -583,7 +583,7 @@ export default async function HomePage() {
                 </li>
                 <li>
                   <a
-                    href="https://github.com/belikedeep/Linkdeck"
+                    href="https://github.com/iamdeepakmardi/Linkdeck"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline"
@@ -613,7 +613,7 @@ export default async function HomePage() {
               <ul className="space-y-2 text-xs font-bold text-black/80">
                 <li>
                   <a
-                    href="https://github.com/belikedeep/Linkdeck"
+                    href="https://github.com/iamdeepakmardi/Linkdeck"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline inline-flex items-center gap-1"

@@ -19,6 +19,8 @@ export interface WidgetInstance<TContent = Record<string, unknown>, TSettings = 
   settings: TSettings;
   position: number;
   enabled: boolean;
+  scheduled_start?: Date | string | null;
+  scheduled_end?: Date | string | null;
   schema_version: number;
   created_at?: Date;
   updated_at?: Date;

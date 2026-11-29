@@ -252,66 +252,66 @@ body {
   text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
 }
 
-/* Theme atmosphere containers */
+/* Theme atmosphere containers — rely on CSS vars so user customization overrides apply cleanly */
 [data-theme="glassmorphism"] {
   background: radial-gradient(circle at 10% 20%, #4338ca 0%, transparent 40%),
               radial-gradient(circle at 90% 25%, #701a75 0%, transparent 45%),
               radial-gradient(circle at 50% 90%, #0369a1 0%, transparent 50%),
-              #090d16 !important;
-  color: #ffffff;
+              var(--bg, #090d16);
+  color: var(--text, #ffffff);
 }
 
 [data-theme="terminal"] {
-  background-color: #0a0e0a !important;
-  color: #00ff41 !important;
-  font-family: var(--font-mono), monospace !important;
+  background-color: var(--bg, #0a0e0a);
+  color: var(--text, #00ff41);
+  font-family: var(--font-sans, var(--font-mono)), monospace;
 }
 
 [data-theme="cyberpunk"] {
-  background-color: #0a0a0f !important;
-  color: #00f0ff !important;
-  font-family: var(--font-mono), monospace !important;
+  background-color: var(--bg, #0a0a0f);
+  color: var(--text, #00f0ff);
+  font-family: var(--font-sans, var(--font-mono)), monospace;
 }
 
 [data-theme="paper"] {
-  background-color: #fefaf0 !important;
-  color: #1c1917 !important;
+  background-color: var(--bg, #fefaf0);
+  color: var(--text, #1c1917);
 }
 
 [data-theme="editorial"] {
-  background-color: #faf7f2 !important;
-  color: #22201d !important;
+  background-color: var(--bg, #faf7f2);
+  color: var(--text, #22201d);
 }
 
 [data-theme="claymorphism"] {
-  background-color: #e8f8f5 !important;
-  color: #0f172a !important;
+  background-color: var(--bg, #e8f8f5);
+  color: var(--text, #0f172a);
 }
 
 [data-theme="neumorphism"] {
-  background-color: #e2e8f0 !important;
-  color: #111827 !important;
+  background-color: var(--bg, #e2e8f0);
+  color: var(--text, #111827);
 }
 
 [data-theme="swiss"] {
-  background-color: #ffffff !important;
-  color: #000000 !important;
+  background-color: var(--bg, #ffffff);
+  color: var(--text, #000000);
 }
 
 [data-theme="bold"] {
-  background-color: #fffdf8 !important;
-  color: #000000 !important;
+  background-color: var(--bg, #fffdf8);
+  color: var(--text, #000000);
 }
 
 [data-theme="warm"] {
-  background-color: #fdfbf7 !important;
-  color: #2c2420 !important;
+  background-color: var(--bg, #fdfbf7);
+  color: var(--text, #2c2420);
 }
 
 [data-theme="mono"] {
-  background-color: #18181b !important;
-  color: #fafafa !important;
-  font-family: var(--font-mono), monospace !important;
+  background-color: var(--bg, #18181b);
+  color: var(--text, #fafafa);
+  font-family: var(--font-sans, var(--font-mono)), monospace;
 }
 
 @keyframes kinetic-glow {
@@ -342,6 +342,47 @@ body {
 
 .animate-radar-pulse {
   animation: radar-pulse 2s ease-in-out infinite;
+}
+
+/* Button Style Overrides via data-button-style on canvas/page */
+[data-button-style="solid"] .ld-link-btn {
+  background-color: var(--text) !important;
+  color: var(--bg) !important;
+  border-color: var(--text) !important;
+}
+[data-button-style="solid"] .ld-link-btn * {
+  color: inherit;
+}
+[data-button-style="soft"] .ld-link-btn {
+  background-color: var(--bg-subtle);
+  border-color: transparent;
+}
+[data-button-style="pill"] .ld-link-btn {
+  border-radius: 9999px !important;
+}
+[data-button-style="brutal"] .ld-link-btn {
+  border-width: 2px !important;
+  border-color: #000000 !important;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+@keyframes ld-wiggle {
+  0%, 92%, 100% { transform: rotate(0deg); }
+  94% { transform: rotate(-1deg); }
+  96% { transform: rotate(1deg); }
+  98% { transform: rotate(-0.5deg); }
+}
+
+.animate-ld-wiggle {
+  animation: ld-wiggle 3.2s ease-in-out infinite;
+}
+
+.animate-ld-pulse {
+  animation: radar-pulse 2.2s ease-in-out infinite;
+}
+
+.animate-ld-glow {
+  animation: kinetic-glow 2.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

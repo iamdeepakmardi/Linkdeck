@@ -1,44 +1,24 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import {
+  checkSlidingWindowRateLimit,
+  verifyTurnstileToken,
+} from "@/modules/forms/security";
 
 export const dynamic = "force-dynamic";
 
 const submitFormSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
   email: z.string().trim().email("Valid email required").max(255),
+  company: z.string().trim().max(120).optional(),
+  budget: z.string().trim().max(80).optional(),
   message: z.string().trim().min(1, "Message is required").max(2000),
   pageId: z.string().uuid("Invalid page ID"),
   widgetId: z.string().uuid("Invalid widget ID"),
   turnstileToken: z.string().optional(),
+  _hp: z.string().optional(),
 });
-
-/**
- * Validates Cloudflare Turnstile token if configured in environment.
- */
-async function verifyTurnstile(token?: string, remoteIp?: string): Promise<boolean> {
-  const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
-  if (!secretKey || !token) {
-    // If turnstile secret is not set in development, bypass
-    return true;
-  }
-
-  try {
-    const formData = new URLSearchParams();
-    formData.append("secret", secretKey);
-    formData.append("response", token);
-    if (remoteIp) formData.append("remoteip", remoteIp);
-
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: formData,
-    });
-    const outcome = (await res.json()) as { success: boolean };
-    return outcome.success;
-  } catch {
-    return false;
-  }
-}
 
 export async function POST(request: Request) {
   try {
@@ -52,17 +32,48 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, message, pageId, widgetId, turnstileToken } = parsed.data;
+    const { name, email, company, budget, message, pageId, widgetId, turnstileToken, _hp } =
+      parsed.data;
 
-    // Turnstile bot protection check
+    // Server-side honeypot check
+    if (_hp && _hp.trim() !== "") {
+      return NextResponse.json(
+        { ok: true, message: "Submission received successfully." },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
     const clientIp =
       request.headers.get("cf-connecting-ip") ||
-      request.headers.get("x-forwarded-for")?.split(",")[0] ||
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "127.0.0.1";
 
-    const isHuman = await verifyTurnstile(turnstileToken, clientIp);
-    if (!isHuman) {
-      return NextResponse.json({ error: "Captcha verification failed. Please try again." }, { status: 403 });
+    // Rate limit per IP + page
+    const rateCheck = checkSlidingWindowRateLimit(
+      `form:${pageId}:${clientIp}`,
+      5,
+      10 * 60 * 1000
+    );
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many submissions. Please wait a few minutes and try again." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.retryAfterSeconds ?? 60),
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
+    // Turnstile bot protection check (fails closed if secret key is configured)
+    const turnstileCheck = await verifyTurnstileToken(turnstileToken, clientIp);
+    if (!turnstileCheck.valid) {
+      return NextResponse.json(
+        { error: "Captcha verification failed. Please try again." },
+        { status: 403 }
+      );
     }
 
     // Verify page and widget existence
@@ -72,7 +83,10 @@ export async function POST(request: Request) {
     });
 
     if (!widget || widget.page_id !== pageId || !widget.enabled) {
-      return NextResponse.json({ error: "Contact form is not available." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Contact form is not available." },
+        { status: 404 }
+      );
     }
 
     // Save submission to database
@@ -83,6 +97,8 @@ export async function POST(request: Request) {
         form_data: {
           name,
           email,
+          ...(company ? { company } : {}),
+          ...(budget ? { budget } : {}),
           message,
         },
         status: "new",

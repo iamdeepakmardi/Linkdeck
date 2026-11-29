@@ -113,7 +113,7 @@ function CustomEmbedRenderer({
         className="h-full w-full border-0"
         loading="lazy"
         referrerPolicy="no-referrer"
-        sandbox="allow-scripts allow-same-origin allow-presentation"
+        sandbox="allow-scripts allow-same-origin allow-presentation allow-forms allow-popups"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       />
     </div>
@@ -123,7 +123,7 @@ function CustomEmbedRenderer({
 export const customEmbedWidget: WidgetDefinition<CustomEmbedContent, CustomEmbedSettings> = {
   type: "customEmbed",
   name: "Custom Embed",
-  description: "Secure sandboxed media player for Spotify, SoundCloud, Loom, and YouTube.",
+  description: "Sandboxed embeds for Spotify, SoundCloud, Loom, YouTube, Cal.com, Tally, Figma & more.",
   category: "media",
   icon: Code2,
   schemaVersion: 1,

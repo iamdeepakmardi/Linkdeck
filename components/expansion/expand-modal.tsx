@@ -10,7 +10,7 @@ interface ExpandModalProps {
   pageId: string;
   isOpen: boolean;
   onClose: () => void;
-  onApplied: (newWidgets: WidgetInstance[]) => void;
+  onApplied: (newWidgets: WidgetInstance[], mode?: "append" | "replace") => void;
 }
 
 export function ExpandModal({
@@ -22,6 +22,7 @@ export function ExpandModal({
   const [selectedObjective, setSelectedObjective] = useState<ExpansionObjective>(
     EXPANSION_OBJECTIVES[0]
   );
+  const [mode, setMode] = useState<"append" | "replace">("append");
   const [isPending, startTransition] = useTransition();
   const [appliedCount, setAppliedCount] = useState<number | null>(null);
 
@@ -29,10 +30,10 @@ export function ExpandModal({
 
   const handleApply = () => {
     startTransition(async () => {
-      const res = await applyExpansionObjectiveAction(pageId, selectedObjective.id);
+      const res = await applyExpansionObjectiveAction(pageId, selectedObjective.id, mode);
       if (res.success && res.widgets) {
         setAppliedCount(res.count);
-        onApplied(res.widgets as unknown as WidgetInstance[]);
+        onApplied(res.widgets as unknown as WidgetInstance[], mode);
         setTimeout(() => {
           setAppliedCount(null);
           onClose();
@@ -133,7 +134,31 @@ export function ExpandModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-border bg-theme-bg-subtle/30">
+        <div className="p-4 border-t border-border bg-theme-bg-subtle/30 space-y-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-mono text-theme-text-muted">Application Mode:</span>
+            <div className="inline-flex rounded-lg border border-border bg-background p-0.5">
+              <button
+                type="button"
+                onClick={() => setMode("append")}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  mode === "append" ? "bg-foreground text-background" : "text-theme-text-muted"
+                }`}
+              >
+                Append to Page
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("replace")}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  mode === "replace" ? "bg-foreground text-background" : "text-theme-text-muted"
+                }`}
+              >
+                Replace Template
+              </button>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={handleApply}

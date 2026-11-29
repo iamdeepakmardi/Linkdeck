@@ -66,14 +66,19 @@ interface EditorShellProps {
     title: string | null;
     description: string | null;
     theme: string;
+    customization?: Record<string, unknown>;
     published: boolean;
   };
   initialWidgets: WidgetInstance[];
+  initialAddType?: string;
 }
 
-export function EditorShell({ page, initialWidgets }: EditorShellProps) {
+export function EditorShell({ page, initialWidgets, initialAddType }: EditorShellProps) {
   const [widgets, setWidgets] = useState<WidgetInstance[]>(initialWidgets);
   const [currentTheme, setCurrentTheme] = useState(page.theme || "clean");
+  const [themeCustomization, setThemeCustomization] = useState<Record<string, unknown>>(
+    page.customization || {}
+  );
   const [selectedWidgetId, setSelectedWidgetId] = useState<string | null>(
     initialWidgets[0]?.id || null,
   );
@@ -95,6 +100,7 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
 
   const [, startTransition] = useTransition();
   const autosaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const autoAddedRef = useRef(false);
 
   // Setup dnd-kit sensors
   const sensors = useSensors(
@@ -231,12 +237,16 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
     await handleAddWidget(widget.type);
   };
 
-  // Debounced Autosave for Content and Settings
+  // Debounced Autosave for Content, Settings, and Lifecycle
   const triggerAutosave = useCallback(
     (
       widgetId: string,
       content: Record<string, unknown>,
       settings: Record<string, unknown>,
+      lifecycle?: {
+        scheduled_start?: string | null;
+        scheduled_end?: string | null;
+      }
     ) => {
       if (autosaveTimeoutRef.current) {
         clearTimeout(autosaveTimeoutRef.current);
@@ -251,6 +261,7 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
             widgetId,
             content,
             settings,
+            lifecycle
           );
           if (res.success) {
             setSaveStatus("saved");
@@ -284,6 +295,48 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
     );
     triggerAutosave(selectedWidget.id, selectedWidget.content, newSettings);
   };
+
+  const handleUpdateLifecycle = (lifecycle: {
+    scheduled_start?: string | null;
+    scheduled_end?: string | null;
+  }) => {
+    if (!selectedWidget) return;
+    const nextStart =
+      lifecycle.scheduled_start !== undefined
+        ? lifecycle.scheduled_start
+        : (selectedWidget.scheduled_start as string | null | undefined);
+    const nextEnd =
+      lifecycle.scheduled_end !== undefined
+        ? lifecycle.scheduled_end
+        : (selectedWidget.scheduled_end as string | null | undefined);
+
+    setWidgets((prev) =>
+      prev.map((w) =>
+        w.id === selectedWidget.id
+          ? { ...w, scheduled_start: nextStart, scheduled_end: nextEnd }
+          : w
+      )
+    );
+    triggerAutosave(
+      selectedWidget.id,
+      selectedWidget.content,
+      selectedWidget.settings,
+      lifecycle
+    );
+  };
+
+  useEffect(() => {
+    if (initialAddType && !autoAddedRef.current && getWidgetDefinition(initialAddType)) {
+      autoAddedRef.current = true;
+      void createWidgetAction(page.id, initialAddType).then((res) => {
+        if (res.success && res.widget) {
+          const newWidget = res.widget as unknown as WidgetInstance;
+          setWidgets((prev) => [...prev, newWidget]);
+          setSelectedWidgetId(newWidget.id);
+        }
+      });
+    }
+  }, [initialAddType, page.id]);
 
   useEffect(() => {
     return () => {
@@ -485,7 +538,11 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
             {/* ── THEMED CANVAS — fully isolated from editor chrome ── */}
             <div
               data-theme={currentTheme}
-              style={getThemeCssVariables(currentTheme)}
+              data-button-style={(themeCustomization.buttonStyle as string) || "theme"}
+              style={getThemeCssVariables(
+                currentTheme,
+                themeCustomization as Record<string, string | undefined>
+              )}
               className={`p-5 sm:p-7 min-h-[600px] w-full flex-1 flex flex-col justify-between transition-colors duration-300 noise-bg ${getThemeAtmosphereClasses(currentTheme)}`}
             >
               <DndContext
@@ -497,9 +554,13 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
                   items={widgets.map((w) => w.id)}
                   strategy={verticalListSortingStrategy}
                 >
-                  <div className="space-y-4">
+                  <div
+                    className={`grid gap-4 ${
+                      previewMode === "mobile" ? "grid-cols-1" : "grid-cols-2"
+                    }`}
+                  >
                     {widgets.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-current/30 p-10 text-center space-y-4">
+                      <div className="col-span-full rounded-2xl border border-dashed border-current/30 p-10 text-center space-y-4">
                         <div className="text-sm font-medium opacity-70">
                           Your page is empty. Add a widget from the library on the left.
                         </div>
@@ -521,34 +582,41 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
                       widgets.map((widget, index) => {
                         const def = getWidgetDefinition(widget.type);
                         const RendererComponent = def?.Renderer;
+                        const isHalf =
+                          previewMode !== "mobile" &&
+                          widget.settings?._width === "half";
                         return (
-                          <SortableWidgetItem
+                          <div
                             key={widget.id}
-                            widget={widget}
-                            currentTheme={currentTheme}
-                            isSelected={selectedWidgetId === widget.id}
-                            onSelect={() => {
-                              setSelectedWidgetId(widget.id);
-                              setMobileTab("settings");
-                            }}
-                            onToggle={() => handleToggle(widget.id)}
-                            onDuplicate={() => handleDuplicate(widget.id)}
-                            onDelete={() => handleDelete(widget.id)}
-                            onMoveUp={() => handleMoveUp(index)}
-                            onMoveDown={() => handleMoveDown(index)}
-                            isFirst={index === 0}
-                            isLast={index === widgets.length - 1}
+                            className={isHalf ? "col-span-1" : "col-span-full"}
                           >
-                            {RendererComponent && (
-                              <RendererComponent
-                                content={widget.content}
-                                settings={widget.settings}
-                                isEditorPreview
-                                widgetId={widget.id}
-                                pageId={page.id}
-                              />
-                            )}
-                          </SortableWidgetItem>
+                            <SortableWidgetItem
+                              widget={widget}
+                              currentTheme={currentTheme}
+                              isSelected={selectedWidgetId === widget.id}
+                              onSelect={() => {
+                                setSelectedWidgetId(widget.id);
+                                setMobileTab("settings");
+                              }}
+                              onToggle={() => handleToggle(widget.id)}
+                              onDuplicate={() => handleDuplicate(widget.id)}
+                              onDelete={() => handleDelete(widget.id)}
+                              onMoveUp={() => handleMoveUp(index)}
+                              onMoveDown={() => handleMoveDown(index)}
+                              isFirst={index === 0}
+                              isLast={index === widgets.length - 1}
+                            >
+                              {RendererComponent && (
+                                <RendererComponent
+                                  content={widget.content}
+                                  settings={widget.settings}
+                                  isEditorPreview
+                                  widgetId={widget.id}
+                                  pageId={page.id}
+                                />
+                              )}
+                            </SortableWidgetItem>
+                          </div>
                         );
                       })
                     )}
@@ -573,6 +641,7 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
             saveStatus={saveStatus}
             onChangeContent={handleUpdateContent}
             onChangeSettings={handleUpdateSettings}
+            onChangeLifecycle={handleUpdateLifecycle}
             onToggleVisibility={() => {
               if (selectedWidget) handleToggle(selectedWidget.id);
             }}
@@ -598,13 +667,16 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="overflow-y-auto flex-1">
+            <div className="overflow-y-auto flex-1 p-5">
               <ThemePicker
                 pageId={page.id}
                 currentTheme={currentTheme}
-                onThemeSelect={(themeId) => {
+                initialCustomization={themeCustomization}
+                onThemeSelect={(themeId, customOverrides) => {
                   setCurrentTheme(themeId);
-                  setIsThemeDrawerOpen(false);
+                  if (customOverrides) {
+                    setThemeCustomization(customOverrides as Record<string, unknown>);
+                  }
                 }}
               />
             </div>
@@ -623,8 +695,15 @@ export function EditorShell({ page, initialWidgets }: EditorShellProps) {
         pageId={page.id}
         isOpen={isExpandModalOpen}
         onClose={() => setIsExpandModalOpen(false)}
-        onApplied={(newWidgets) => {
-          setWidgets((prev) => [...prev, ...newWidgets]);
+        onApplied={(newWidgets, mode) => {
+          if (mode === "replace") {
+            setWidgets((prev) => {
+              const header = prev.find((w) => w.type === "profileHeader");
+              return header ? [header, ...newWidgets] : newWidgets;
+            });
+          } else {
+            setWidgets((prev) => [...prev, ...newWidgets]);
+          }
         }}
       />
     </div>

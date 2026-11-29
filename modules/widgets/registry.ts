@@ -14,6 +14,14 @@ import { servicesWidget } from "./definitions/services";
 import { testimonialsWidget } from "./definitions/testimonials";
 import { contactFormWidget } from "./definitions/contact-form";
 import { customEmbedWidget } from "./definitions/custom-embed";
+import { faqWidget } from "./definitions/faq";
+import { countdownWidget } from "./definitions/countdown";
+import { bannerWidget } from "./definitions/banner";
+import { newsletterWidget } from "./definitions/newsletter";
+import { tipJarWidget } from "./definitions/tip-jar";
+import { digitalProductWidget } from "./definitions/digital-product";
+import { bookingWidget } from "./definitions/booking";
+import { mediaKitWidget } from "./definitions/media-kit";
 
  
 export const WIDGET_REGISTRY: Record<string, WidgetDefinition<any, any>> = {
@@ -29,6 +37,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetDefinition<any, any>> = {
   text: textWidget,
   projectCard: projectCardWidget,
   testimonials: testimonialsWidget,
+  faq: faqWidget,
+  mediaKit: mediaKitWidget,
 
   // Media
   image: imageWidget,
@@ -39,6 +49,12 @@ export const WIDGET_REGISTRY: Record<string, WidgetDefinition<any, any>> = {
   // Conversion
   services: servicesWidget,
   contactForm: contactFormWidget,
+  countdown: countdownWidget,
+  banner: bannerWidget,
+  newsletter: newsletterWidget,
+  tipJar: tipJarWidget,
+  digitalProduct: digitalProductWidget,
+  booking: bookingWidget,
 
   // Layout
   divider: dividerWidget,

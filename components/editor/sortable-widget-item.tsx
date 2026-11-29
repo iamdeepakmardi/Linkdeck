@@ -5,6 +5,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { WidgetInstance } from "@/modules/widgets/types";
 import { getWidgetDefinition } from "@/modules/widgets/registry";
+import { getScheduleStatus } from "@/modules/widgets/lifecycle";
 import {
   ChevronDown,
   ChevronUp,
@@ -135,6 +136,30 @@ export function SortableWidgetItem({
           {!widget.enabled && (
             <span className="text-[9px] font-mono px-1 rounded bg-black/20 opacity-75">
               Hidden
+            </span>
+          )}
+          {(() => {
+            const sched = getScheduleStatus(widget);
+            if (sched === "scheduled") {
+              return (
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                  Scheduled
+                </span>
+              );
+            }
+            if (sched === "expired") {
+              return (
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-500/20 text-red-300">
+                  Expired
+                </span>
+              );
+            }
+            return null;
+          })()}
+          {(widget.settings._gateType === "passcode" ||
+            widget.settings._gateType === "age18") && (
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200">
+              {widget.settings._gateType === "age18" ? "18+" : "Locked"}
             </span>
           )}
         </div>

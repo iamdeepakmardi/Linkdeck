@@ -11,17 +11,27 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function EditorPage() {
+export default async function EditorPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ pageId?: string; add?: string }>;
+}) {
   const { dbUser } = await requireUser();
+  const resolvedParams = searchParams ? await searchParams : {};
 
-  const page = await db.page.findFirst({
+  const pages = await db.page.findMany({
     where: { user_id: dbUser.id },
+    orderBy: [{ is_primary: "desc" }, { created_at: "asc" }],
     include: {
       widgets: {
         orderBy: { position: "asc" },
       },
     },
   });
+
+  const page =
+    (resolvedParams?.pageId && pages.find((p) => p.id === resolvedParams.pageId)) ||
+    pages[0];
 
   if (!page) {
     return (
@@ -52,9 +62,11 @@ export default async function EditorPage() {
         title: page.title,
         description: page.description,
         theme: page.theme,
+        customization: (page.customization as Record<string, unknown>) || {},
         published: page.published,
       }}
       initialWidgets={serializedWidgets}
+      initialAddType={resolvedParams?.add}
     />
   );
 }

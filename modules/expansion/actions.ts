@@ -8,7 +8,8 @@ import type { Prisma } from "@prisma/client";
 
 export async function applyExpansionObjectiveAction(
   pageId: string,
-  objectiveId: string
+  objectiveId: string,
+  mode: "append" | "replace" = "append"
 ) {
   const { dbUser } = await requireUser();
 
@@ -30,14 +31,33 @@ export async function applyExpansionObjectiveAction(
     return { error: "No widgets available for this objective." };
   }
 
-  // Find current max position
-  const maxPosWidget = await db.widget.findFirst({
-    where: { page_id: page.id },
-    orderBy: { position: "desc" },
-    select: { position: true },
-  });
-
-  let currentPosition = (maxPosWidget?.position ?? -1) + 1;
+  let currentPosition = 0;
+  if (mode === "replace") {
+    // Keep any existing profileHeader at position 0 and replace remaining widgets
+    const existingHeader = await db.widget.findFirst({
+      where: { page_id: page.id, type: "profileHeader" },
+    });
+    await db.widget.deleteMany({
+      where: {
+        page_id: page.id,
+        ...(existingHeader ? { id: { not: existingHeader.id } } : {}),
+      },
+    });
+    if (existingHeader) {
+      await db.widget.update({
+        where: { id: existingHeader.id },
+        data: { position: 0 },
+      });
+      currentPosition = 1;
+    }
+  } else {
+    const maxPosWidget = await db.widget.findFirst({
+      where: { page_id: page.id },
+      orderBy: { position: "desc" },
+      select: { position: true },
+    });
+    currentPosition = (maxPosWidget?.position ?? -1) + 1;
+  }
 
   // Insert all widgets sequentially in a transaction
   const createdWidgets = await db.$transaction(
@@ -61,5 +81,5 @@ export async function applyExpansionObjectiveAction(
     await purgePublicPageCache(page.username);
   }
 
-  return { success: true, count: createdWidgets.length, widgets: createdWidgets };
+  return { success: true, mode, count: createdWidgets.length, widgets: createdWidgets };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useActionState } from "react";
+import React, { useActionState, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import type { WidgetEditorProps, WidgetRendererProps } from "../types";
 import { sanitizePlainText } from "../security";
@@ -53,17 +53,47 @@ export function ContactFormEditor({
         />
       </div>
 
-      <div className="pt-2 border-t border-border">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
-          Submit Button Text
+      <div className="pt-2 border-t border-border space-y-3">
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+            Submit Button Text
+          </label>
+          <input
+            type="text"
+            value={settings.buttonText}
+            onChange={(e) => onChangeSettings({ buttonText: e.target.value })}
+            placeholder="Send Message"
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
+          />
+        </div>
+
+        <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={Boolean(settings.showCompanyField)}
+            onChange={(e) => onChangeSettings({ showCompanyField: e.target.checked })}
+          />
+          <span>Ask for Company / Organization</span>
         </label>
-        <input
-          type="text"
-          value={settings.buttonText}
-          onChange={(e) => onChangeSettings({ buttonText: e.target.value })}
-          placeholder="Send Message"
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none"
-        />
+
+        <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={Boolean(settings.showBudgetField)}
+            onChange={(e) => onChangeSettings({ showBudgetField: e.target.checked })}
+          />
+          <span>Ask for Project Budget range</span>
+        </label>
+
+        {settings.showBudgetField && (
+          <input
+            type="text"
+            value={settings.budgetOptions || ""}
+            onChange={(e) => onChangeSettings({ budgetOptions: e.target.value })}
+            placeholder="< $1k, $1k–$5k, $5k+"
+            className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground"
+          />
+        )}
       </div>
     </div>
   );
@@ -76,6 +106,55 @@ export function ContactFormRenderer({
   widgetId,
   pageId,
 }: WidgetRendererProps<ContactFormContent, ContactFormSettings>) {
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isEditorPreview || !turnstileSiteKey || typeof window === "undefined") {
+      return;
+    }
+
+    const renderWidget = () => {
+      const turnstileApi = (window as unknown as {
+        turnstile?: {
+          render: (
+            el: HTMLElement,
+            opts: {
+              sitekey: string;
+              callback: (token: string) => void;
+              "expired-callback"?: () => void;
+            }
+          ) => string;
+        };
+      }).turnstile;
+
+      if (turnstileApi && turnstileRef.current && turnstileRef.current.childElementCount === 0) {
+        turnstileApi.render(turnstileRef.current, {
+          sitekey: turnstileSiteKey,
+          callback: (token) => setTurnstileToken(token),
+          "expired-callback": () => setTurnstileToken(""),
+        });
+      }
+    };
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+    );
+    if (existingScript) {
+      renderWidget();
+      existingScript.addEventListener("load", renderWidget);
+      return () => existingScript.removeEventListener("load", renderWidget);
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+  }, [isEditorPreview, turnstileSiteKey]);
+
   const [state, formAction, isPending] = useActionState(
     async (_prev: { error?: string; success?: boolean } | null, formData: FormData) => {
       if (isEditorPreview) {
@@ -90,9 +169,16 @@ export function ContactFormRenderer({
       const raw = {
         name: formData.get("name"),
         email: formData.get("email"),
+        company: formData.get("company") || undefined,
+        budget: formData.get("budget") || undefined,
         message: formData.get("message"),
         widgetId: formData.get("widgetId") || widgetId,
         pageId: formData.get("pageId") || pageId,
+        turnstileToken:
+          (formData.get("cf-turnstile-response") as string) ||
+          turnstileToken ||
+          undefined,
+        _hp: (formData.get("_hp") as string) || undefined,
       };
 
       try {
@@ -177,6 +263,43 @@ export function ContactFormRenderer({
             />
           </div>
 
+          {settings.showCompanyField && (
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+                Company / Organization
+              </label>
+              <input
+                type="text"
+                name="company"
+                placeholder="Acme Inc."
+                className="w-full rounded-[calc(var(--radius,12px)-4px)] border border-theme-border bg-theme-bg-subtle px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none transition"
+              />
+            </div>
+          )}
+
+          {settings.showBudgetField && (
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
+                Estimated Budget
+              </label>
+              <select
+                name="budget"
+                className="w-full rounded-[calc(var(--radius,12px)-4px)] border border-theme-border bg-theme-bg-subtle px-3 py-2 text-xs text-theme-text focus:border-theme-text focus:outline-none transition"
+              >
+                <option value="">Select range...</option>
+                {(settings.budgetOptions || "< $1k, $1k–$5k, $5k+")
+                  .split(",")
+                  .map((opt) => opt.trim())
+                  .filter(Boolean)
+                  .map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-muted mb-1">
               Message
@@ -189,6 +312,10 @@ export function ContactFormRenderer({
               className="w-full rounded-[calc(var(--radius,12px)-4px)] border border-theme-border bg-theme-bg-subtle px-3 py-2 text-xs text-theme-text placeholder:text-theme-text-muted/60 focus:border-theme-text focus:outline-none resize-none transition"
             />
           </div>
+
+          {turnstileSiteKey && !isEditorPreview && (
+            <div ref={turnstileRef} className="pt-1" />
+          )}
 
           <button
             type="submit"

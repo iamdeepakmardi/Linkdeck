@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, ExternalLink, QrCode, Share2, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, QrCode, Sparkles } from "lucide-react";
 import confetti from "canvas-confetti";
+import { QrModal } from "./qr-modal";
 
 interface DashboardShareBannerProps {
   username: string;
@@ -11,6 +12,7 @@ interface DashboardShareBannerProps {
 
 export function DashboardShareBanner({ username, isPublished }: DashboardShareBannerProps) {
   const [copied, setCopied] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
 
   const publicUrl = typeof window !== "undefined"
     ? `${window.location.origin}/${username}`
@@ -64,6 +66,15 @@ export function DashboardShareBanner({ username, isPublished }: DashboardShareBa
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
+            onClick={() => setQrOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl border-2 border-black bg-[#A6FAE2] text-black px-3.5 py-2 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-140 cursor-pointer"
+          >
+            <QrCode className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>QR Code</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleCopy}
             className="flex items-center gap-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF8F5] text-black px-4 py-2 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_#000000] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:translate-x-[2px] active:translate-y-[2px] transition-all duration-140 cursor-pointer"
           >
@@ -91,6 +102,13 @@ export function DashboardShareBanner({ username, isPublished }: DashboardShareBa
           </a>
         </div>
       </div>
+
+      <QrModal
+        url={publicUrl}
+        username={username}
+        isOpen={qrOpen}
+        onClose={() => setQrOpen(false)}
+      />
     </div>
   );
 }

@@ -17,6 +17,7 @@ export interface ExpansionObjective {
   recommendedWidgets: Array<{
     type: string;
     overrideContent?: Record<string, unknown>;
+    overrideSettings?: Record<string, unknown>;
   }>;
 }
 
@@ -152,6 +153,39 @@ export const EXPANSION_OBJECTIVES: ExpansionObjective[] = [
       { type: "socialLinks" },
     ],
   },
+  {
+    id: "creator-bento",
+    title: "Creator Bento Grid",
+    badge: "Carrd & Bio Sites Style",
+    description:
+      "A 2-column Bento layout pairing side-by-side cards, announcements, FAQs, and rich showcase blocks.",
+    icon: Rocket,
+    recommendedWidgets: [
+      { type: "banner" },
+      {
+        type: "linkButton",
+        overrideContent: {
+          title: "Primary Offer / Newsletter",
+          url: "https://example.com",
+          description: "Weekly essays and resources",
+          badgeText: "NEW",
+        },
+        overrideSettings: { _width: "half", highlight: true },
+      },
+      {
+        type: "linkButton",
+        overrideContent: {
+          title: "Book a 1:1 Session",
+          url: "https://cal.com",
+          description: "30-minute strategy call",
+        },
+        overrideSettings: { _width: "half" },
+      },
+      { type: "imageGallery" },
+      { type: "faq" },
+      { type: "contactForm" },
+    ],
+  },
 ];
 
 export function getObjective(id: string): ExpansionObjective | undefined {
@@ -173,7 +207,7 @@ export function buildObjectiveWidgets(objectiveId: string) {
       return {
         type: def.type,
         content: { ...def.defaultContent, ...item.overrideContent },
-        settings: def.defaultSettings,
+        settings: { ...def.defaultSettings, ...item.overrideSettings },
         schema_version: def.schemaVersion,
       };
     })

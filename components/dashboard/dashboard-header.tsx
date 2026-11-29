@@ -13,6 +13,7 @@ import {
   LogOut,
   Sparkles,
   User,
+  Users,
 } from "lucide-react";
 import { useState } from "react";
 import confetti from "canvas-confetti";
@@ -40,6 +41,7 @@ export function DashboardHeader({
     { href: "/dashboard/editor", label: "Editor", icon: Layers },
     { href: "/dashboard/profile", label: "Profile", icon: User },
     { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+    { href: "/dashboard/audience", label: "Audience", icon: Users },
     { href: "/dashboard/submissions", label: "Inbox", icon: Inbox },
   ];
 
